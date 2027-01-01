@@ -21,7 +21,10 @@ param(
     [string]$Platform = "android-35"
 )
 
-$ErrorActionPreference = "Stop"
+# Native SDK tools (aapt2, keytool, apksigner) write progress to stderr; PowerShell 5.1
+# turns native stderr into a terminating error under "Stop", so every tool call is
+# checked through $LASTEXITCODE instead.
+$ErrorActionPreference = "Continue"
 
 $root = Split-Path -Parent $PSScriptRoot
 $build = Join-Path $root "build"
@@ -190,8 +193,9 @@ if ($LASTEXITCODE -ne 0) { Fail "apksigner verify failed ($LASTEXITCODE)" }
 
 # ------------------------------------------------------------------ report
 
-& (Join-Path $bt "aapt2.exe") dump badging $outApk | Select-Object -First 3
+$badging = & (Join-Path $bt "aapt2.exe") dump badging $outApk
 if ($LASTEXITCODE -ne 0) { Fail "aapt2 dump badging failed ($LASTEXITCODE)" }
+$badging | Select-Object -First 3
 
 $size = [math]::Round((Get-Item -LiteralPath $outApk).Length / 1024, 1)
 Write-Host ""

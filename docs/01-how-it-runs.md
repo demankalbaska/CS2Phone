@@ -1,39 +1,46 @@
-# 1. Як воно працює: Box64, Wine, DXVK, Turnip
+# 1. How it runs: Box64, Wine, DXVK, Vulkan
 
-## 1.1 Чому CS2 не запускається «як є»
+## 1.1 Why CS2 does not run as-is
 
-CS2 — Windows-програма під x86-64 процесор із DirectX 11. Poco F7 — ARM64 процесор (Snapdragon 8s Gen 4) із GPU Adreno 825 під Vulkan. Між ними потрібні три перекладачі:
+CS2 is a Windows x86-64 program using DirectX 11. An Android phone is ARM64 with a mobile GPU under Vulkan (Adreno on Snapdragon, Mali on MediaTek/Exynos, Xclipse on Exynos). Three translators bridge the gap:
 
 ```
-CS2.exe (x86-64, DirectX 11)
+cs2.exe (x86-64, DirectX 11)
    │
-   ├─ Wine  ──────────► підробляє Windows API (файли, реєстр, вікна, потоки)
-   │     └─ Box64 ────► перекладає x86-64 інструкції в ARM64 на льоту (JIT)
+   ├─ Wine  ──────────► fakes Windows APIs (files, registry, windows, threads)
+   │     └─ Box64 ────► translates x86-64 instructions to ARM64 at runtime (JIT)
    │
-   └─ DXVK ───────────► перекладає виклики Direct3D 11 у Vulkan
-         └─ Turnip ───► драйвер Vulkan від Mesa для Adreno (новіший за стоковий)
+   └─ DXVK ───────────► translates Direct3D 11 calls to Vulkan
+         └─ driver ───► Turnip (Adreno) / Vortek or VirGL (other GPUs) / vendor Vulkan
 ```
 
-- **Winlator** — Android-застосунок, який збирає все це в «контейнер» (Wine-префікс + налаштування). Усередині контейнера звичайний `C:\`, `Program Files`, реєстр.
-- **Box64** — JIT-транслятор x86-64 → ARM64. Він не знає про CS2, просто виконує інструкції. Втрати продуктивності на важких циклах 3–10× — саме тому 960×540 виглядає як 1080p на ПК, а 60 fps — це стеля.
-- **DXVK** — бібліотеки `d3d11.dll`/`dxgi.dll`, які замінюють DirectX. CS2 малює DirectX 11 → DXVK → Vulkan-команди.
-- **Turnip** — драйвер Vulkan для Adreno з проєкту Mesa. Для Adreno 825 потрібна свіжа збірка; вона вже є в Winlator 11.3. Якщо драйвер не тягне конкретну функцію — чорний екран; на цей випадок у Winlator 11 є запасні **Vortek** і **VirGL**.
-- **Vortek** — власний Vulkan-шар Winlator 11 (працює поверх стокового драйвера Adreno), нова альтернатива Turnip.
-- **Gladio** — спрощений Direct3D-шар Winlator (більше для старих ігор; CS2 на ньому не запускай).
+- **Winlator** — the Android app that packages all of this into a *container* (Wine prefix + settings). Inside the container there is a normal `C:\`, `Program Files`, registry.
+- **Box64** — x86-64 → ARM64 JIT. It knows nothing about CS2, it just executes instructions. Heavy loops lose 3–10× performance — that is why 960×540 on a phone can look like 1080p on a PC, and why 60 fps is the ceiling.
+- **DXVK** — `d3d11.dll` / `dxgi.dll` replacements. CS2 draws DirectX 11 → DXVK → Vulkan commands.
+- **Graphics drivers in Winlator 11.3**:
+  - **Turnip** — Mesa's open-source Vulkan driver for **Adreno** (Snapdragon). Not for Mali.
+  - **Vortek** — Winlator 11's own Vulkan layer; the alternative to Turnip when Turnip fails to render.
+  - **VirGL** — virtualized OpenGL; works almost everywhere, but is slower.
+  - **Gladio** — simplified Direct3D layer mainly for older games; CS2 on it is very slow.
 
-## 1.2 Що з цього випливає для CS2
+## 1.2 What this means for CS2 on a phone
 
-| Факт | Наслідок |
+| Fact | Consequence |
 |---|---|
-| Box64 транслює кожну інструкцію x86-64 | CPU-важкі місця CS2 (фізика диму, бот-логіка, рахування куль) — головне вузьке місце, а не GPU |
-| DXVK + Turnip на Adreno 825 | 1024×576 з низькими ефектами — комфортна зона; 1080p не варто навіть пробувати |
-| VAC — kernel-level/підписаний клієнт у середовищі Wine | перевірка сесії не проходить → офіційний матчмейкінг під Winlator недоступний |
-| Тепло | телефон у руці під 60 fps гріється за 10–15 хв; thermal-статус Android почне душити частоту — `Монітор` у CS2Phone показує це в реальному часі |
-| RAM 12 ГБ | CS2 у Wine їсть ~4–6 ГБ; решта — Android + Winlator — влазить, але важкі сайти в Chrome краще закрити перед грою |
+| Box64 translates every x86-64 instruction | CPU-heavy parts of CS2 (smoke physics, bot logic, hit registration) are the main bottleneck, not the GPU |
+| DXVK + Vulkan on a mobile GPU | 960×540–1024×576 low settings is the comfort zone; 1080p is not worth trying |
+| GPU family matters | Adreno has Turnip; Mali relies on Vortek/VirGL and is usually slower — set expectations accordingly |
+| VAC is a kernel/signed client environment | attestation fails under Wine → official matchmaking is unavailable |
+| Heat | 10–15 minutes of play warms the phone; Android thermal throttling lowers clocks — the CS2Phone monitor shows this live |
+| RAM | CS2 under Wine uses ~4–6 GB; 8 GB phones are tight, 12 GB is comfortable. Close Chrome and heavy apps before playing |
 
-## 1.3 Що дає Winlator 11.3 порівняно зі старішими
+## 1.3 Device baseline
 
-- **Vortek** і **Gladio** (запасні graphics/DirectX шари), покращений Turnip.
-- **Native screen size** — контейнер може матчити роздільну здатність екрана телефона.
-- Виправлені затримки звуку Bluetooth, `install Box64 from file`, стабільніший swapchain DXVK.
-- Shortcut'и з власними параметрами запуску (те, що потрібно CS2).
+The app and guides are written for **any ARM64 Android phone (Android 10+, 8+ GB RAM, ~85 GB free storage)**. The reference test device is a **Redmi Note 13 Pro 5G** (MediaTek Dimensity 7200-Ultra, Mali-G610 MC4, 12 GB RAM, Android 14/HyperOS). Snapdragon 8-series phones have the stronger Winlator graphics path (Turnip); Dimensity/Mali phones can still run Winlator apps, but expect lower frame rates in CS2.
+
+## 1.4 What Winlator 11.3 adds over older builds
+
+- **Vortek** and **Gladio** fallback graphics/DirectX layers, improved Turnip.
+- **Native screen size** option for containers.
+- Fixed Bluetooth audio latency, `install Box64 from file`, more stable DXVK swapchain.
+- Shortcuts with custom launch arguments (what CS2 needs).

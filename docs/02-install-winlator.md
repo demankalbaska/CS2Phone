@@ -1,46 +1,48 @@
-# 2. Встановлення Winlator 11.3 і створення контейнера
+# 2. Installing Winlator 11.3 and creating a container
 
-## 2.1 Поставити Winlator
+## 2.1 Install Winlator
 
-1. На телефоні відкрий [github.com/brunodev85/winlator/releases](https://github.com/brunodev85/winlator/releases/latest) → завантаж **`Winlator_11.3.apk`** (≈150 МБ, sha256 `5593adf02d807874fed7a734bdc90b9bbbdd85aae1f4403c38369f17799630dc`).
-2. Відкрий APK у «Файли» → дозволь встановлення з цього джерела (HyperOS: *Налаштування → Захист приватності → Встановлення невідомих застосунків → Файли → Дозволити*).
-3. Перший запуск: Winlator покаже прогрес розпакування (1–3 хв) → робочий стіл із ярликами «File Manager», «Winlator» і т.д.
+1. On the phone open [github.com/brunodev85/winlator/releases](https://github.com/brunodev85/winlator/releases/latest) → download **`Winlator_11.3.apk`** (≈150 MB, sha256 `5593adf02d807874fed7a734bdc90b9bbbdd85aae1f4403c38369f17799630dc`).
+2. Open the APK in Files → allow installs from this source (HyperOS/MIUI: *Settings → Privacy protection → Special permissions → Install unknown apps → Files → Allow*; stock Android: *Settings → Apps → Special app access → Install unknown apps*).
+3. First launch: Winlator unpacks its assets (1–3 min) → desktop with shortcuts such as File Manager.
 
-Альтернативи, якщо офіційний Winlator 11.3 на Adreno 825 поводиться нестабільно: **Winlator Cmod** (github.com/coffincolors/winlator) або **Winlator Bionic** — у них ті самі налаштування контейнера, назви полів можуть трохи відрізнятися. CS2Phone знаходить будь-який із них автоматично.
+If official Winlator 11.3 is unstable on your phone, try **Winlator Cmod** (github.com/coffincolors/winlator) or **Winlator Bionic** — same container settings, field names may differ slightly. CS2Phone finds any of them automatically.
 
-## 2.2 Створити контейнер `CS2`
+## 2.2 Create the `CS2` container
 
-У Winlator: кнопка **`+`** (новий контейнер) → ім'я **`CS2`** → вкладки налаштувань:
+In Winlator: **`+`** (new container) → name **`CS2`** → settings tabs:
 
 ### General / Display
-| Поле | Значення | Чому |
+| Field | Value | Why |
 |---|---|---|
-| Screen size | **1280×720** (перший запуск — **960×540**) | 720p — найбільше, що варто пробувати; 540p — запас |
-| Screen DPI | 240 | масштаб інтерфейсу Wine, не дрібний і не велетенський |
+| Screen size | **960×540** first (later 1280×720 if fps holds) | the single biggest performance lever |
+| Screen DPI | 240 | Wine UI scale |
 | Resolution scale | 100% | |
 
 ### Graphics driver
-| Поле | Значення | Якщо не заводиться |
+| GPU family | First choice | Fallbacks |
 |---|---|---|
-| Graphics driver | **Turnip (Vulkan)** | чорний екран → **Vortek** (Winlator 11.3) → **VirGL** (повільно, але працює) |
+| Snapdragon / Adreno | **Turnip (Vulkan)** | **Vortek** → **VirGL** |
+| MediaTek Dimensity / Exynos (Mali) | **Vortek** if listed for your GPU | **VirGL** (Turnip is Adreno-only) |
+| Unknown | Try **Vortek**, then **Turnip**, then **VirGL** | pick the first that reaches the desktop |
 
 ### DirectX
-| Поле | Значення |
+| Field | Value |
 |---|---|
 | DX Wrapper | **DXVK** |
-| DXVK version | вбудована в 11.3 (2.x) — не чіпай у першому запуску |
+| DXVK version | bundled with 11.3 (2.x) — do not change on first run |
 
-VKD3D (для DX12) не потрібен — CS2 на DirectX 11.
+VKD3D (DX12) is not needed — CS2 uses DirectX 11. If the container cannot start with DXVK on a Mali GPU, test Gladio only to confirm the container works; CS2 will be very slow there.
 
 ### Advanced (Box64)
-| Поле | Значення |
+| Field | Value |
 |---|---|
 | Box64 preset | **Performance** |
-| Якщо CS2 падає під час старту | **Stability** (повільніше, але без вильотів) |
-| Box64 version | вбудована |
-| Environment variables | `DXVK_HUD=fps,ram` — лише щоб бачити лічильник FPS DXVK; прибрати, коли гра стабільна |
+| If CS2 crashes during start | **Stability** (slower, no crashes) |
+| Box64 version | bundled |
+| Environment variables | `DXVK_HUD=fps,ram` — only to see the DXVK FPS counter; remove once stable |
 
-Якщо захочеш прописати Box64 вручну (Example environment variables контейнера):
+Optional manual Box64 env for the container:
 ```
 BOX64_DYNAREC_BIGBLOCK=2
 BOX64_DYNAREC_STRONGMEM=1
@@ -48,20 +50,21 @@ BOX64_DYNAREC_SAFEFLAGS=0
 BOX64_DYNAREC_FASTNAN=1
 BOX64_DYNAREC_FASTROUND=1
 ```
+If it crashes, drop `STRONGMEM`/`SAFEFLAGS` and use the Stability preset.
 
 ### Audio
-| Поле | Значення |
+| Field | Value |
 |---|---|
 | Driver | ALSA |
-| Latency | 40 ms (тріск/заїкання → 70 ms) |
+| Latency | 40 ms (crackle/stutter → 70 ms) |
 
 ### Drive
-| Поле | Значення |
+| Field | Value |
 |---|---|
-| Drive `D:` | будь-яка тека в телефоні, напр. `Download` — щоб закидати інсталятори з браузера |
+| Drive `D:` | any phone folder, e.g. `Download` — lets you reach installers downloaded in the browser |
 
-Тисни **Create**. Контейнер збережеться у списку як `CS2`.
+Press **Create**. The container appears in the list as `CS2`.
 
-## 2.3 Перевірка контейнера
+## 2.3 Verify the container
 
-Запусти контейнер (три крапки → Run, або кнопка з ярликом) — має відкритися віртуальний Windows-стіл з іконками This PC, File Manager, Start. Якщо чорний екран — закрий, зайди в Edit → Graphics driver → Vortek → Create/Save → запусти знову.
+Run the container (three dots → Run). You should see a virtual Windows desktop with This PC, File Manager, Start. Black screen → close it, Edit → Graphics driver → Vortek → Save → run again. Still black → VirGL.

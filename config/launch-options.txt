@@ -1,24 +1,24 @@
-Параметри запуску CS2 у Winlator
-================================
+CS2 launch options in Winlator
+=============================
 
-Куди вставляти: Winlator -> вкладка Shortcuts -> твій ярлик CS2 -> Edit -> поле "Params" (або "Arguments").
+Where: Winlator -> Shortcuts -> your CS2 shortcut -> Edit -> "Params" (or "Arguments").
 
-Робочий рядок (копіюється кнопкою в застосунку):
+Working line (the app's Copy button puts this in the clipboard):
 
     -novid -console -w 1024 -h 576 -windowed +fps_max 60
 
-Що робить кожен параметр:
-    -novid        не показувати інтро-відео (на Box64 воно коштує секунд)
-    -console      відкриває консоль CS2 (друга вкладка у Winlator допомагає)
-    -w 1024 -h 576   вікно 1024x576 — 1/4 від 1080p; DXVK малює менше пікселів
-    -windowed     вікно замість ексклюзивного повного екрана (стабільніше у Wine)
-    +fps_max 60   стеля 60 fps; збігається з autoexec.cfg
+What each option does:
+    -novid             skip the intro video (costs seconds on Box64)
+    -console           open the CS2 console (a second Winlator tab helps)
+    -w 1024 -h 576     window 1024x576 — 1/4 of 1080p; DXVK draws fewer pixels
+    -windowed          windowed instead of exclusive fullscreen (more stable under Wine)
+    +fps_max 60        frame cap; matches autoexec.cfg
 
-Якщо 1024x576 занадто повільно:
+If 1024x576 is too slow (common on mid-range MediaTek/Mali phones):
     -w 960 -h 540 -windowed
-Якщо вже 45-60 fps і хочеться чіткіше:
+If you hold 45-60 fps and want a sharper image:
     -w 1280 -h 720 -windowed
 
-Не додавати:
-    -freq 120 / -high   на 8-ядерному CPU телефону шкодять: планувальник і так завантажений
-    -allow_third_party_software   не потрібно
+Do not add:
+    -freq 120 / -high   hurts on a phone's 8-core CPU: the scheduler is already loaded
+    -allow_third_party_software   not needed

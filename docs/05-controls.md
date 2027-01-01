@@ -1,63 +1,62 @@
-# 5. Керування: тач, віртуальна миша, геймпад
+# 5. Controls: touch, virtual mouse, gamepad
 
-CS2 не знає про тачскрін. Winlator перетворює дотики на події миші/клавіатури у контейнері. Для CS2 цього замало — потрібні або геймпад, або зовнішня мишка/клавіатура.
+CS2 knows nothing about touchscreens. Winlator converts touches into mouse/keyboard events inside the container. That is not enough for CS2 — you want a gamepad or an external mouse/keyboard.
 
-## 5.1 Вбудовані контролери Winlator
+## 5.1 Winlator built-in controls
 
-У контейнері `CS2` відкрий **Input Controls** (іконка контролера на панелі) → додай **Touchscreen** або **Virtual Gamepad**:
+In the `CS2` container open **Input Controls** (controller icon on the side panel) and add **Touchscreen** or **Virtual Gamepad**:
 
-| Елемент | Рекомендовано для CS2 |
+| Element | Recommended for CS2 |
 |---|---|
-| Pointer | увімкнений (рух пальцем = рух миші) |
-| Left click | тап по правій половині або окрема кнопка |
-| Right click | окрема кнопка (scope) |
-| Keyboard | кнопки W A S D, R, E, Ctrl, Shift, Space, Tab, B, 1–4 |
-| Mouse wheel | кнопки scroll up/down для зміни зброї |
+| Pointer | enabled (finger movement = mouse movement) |
+| Left click | tap on the right half or a dedicated button |
+| Right click | dedicated button (scope) |
+| Keyboard | W A S D, R, E, Ctrl, Shift, Space, Tab, B, 1–4 |
+| Mouse wheel | scroll up/down buttons to cycle weapons |
 
-Через велику кількість клавіш тач-керування в CS2 «їстівне» лише як:
-- оглядати меню/налаштування;
-- aim-практика без руху;
-- бот-матч у режимі «зірка».
+With that many keys, touch controls in CS2 are only usable for:
+- navigating menus/settings;
+- aim practice without movement;
+- casual bot matches.
 
-## 5.2 Геймпад по Bluetooth (найзручніше без ПК)
+## 5.2 Bluetooth gamepad (easiest without extra hardware)
 
-Winlator бачить геймпад як XInput (Xbox-сумісний) → CS2 має контролер-підтримку.
+Winlator sees a gamepad as XInput (Xbox-compatible); CS2 has controller support.
 
-1. Підключи геймпад до Poco F7 (Bluetooth).
-2. Winlator → контейнер `CS2` → Edit → **Input Controls** → додай **Controller** / переконайся, що геймпад визначено (XInput).
-3. У CS2 → Settings → **Controller**:
+1. Pair the gamepad with the phone (Bluetooth).
+2. Winlator → container `CS2` → Edit → **Input Controls** → add **Controller** / confirm the gamepad is detected as XInput.
+3. In CS2 → Settings → **Controller**:
    - Enable Controller: **Yes**
-   - стики: лівий — рух, правий — приціл
-   - A — стрибок, B — присідання, X — перезарядка, Y — зміна зброї
+   - left stick — movement, right stick — aim
+   - A — jump, B — crouch, X — reload, Y — switch weapon
 
-Геймпад не дає точності мишки, але дозволяє грати повноцінно: рух, стрибок, стрільба.
+A gamepad lacks mouse precision but lets you play properly: move, jump, shoot.
 
-## 5.3 USB/Bluetooth мишка + клавіатура (найточніше)
+## 5.3 USB/Bluetooth mouse + keyboard (most precise)
 
-Android підтримує HID-мишки і клавіатури через USB-C (OTG) або Bluetooth.
+Android supports HID mice and keyboards over USB-C (OTG) or Bluetooth.
 
-- Підключи мишку/клавіатуру — вони працюють у Winlator як звичайні.
-- Winlator → контейнер `CS2` → Edit → **Input Controls** → вимкни Touchscreen (щоб дотики не рухали приціл).
-- У CS2: чутливість під себе (`sensitivity 2.0` — старт; клавіші `[`/`]` у консолі або Settings → Mouse).
-- `-windowed` + мишка: якщо курсор вилазить за межі вікна, у Winlator увімкни **Capture Mouse** / Relative Mouse (у налаштуваннях контейнера Input).
+- Connect them — they work inside Winlator as regular devices.
+- Winlator → container `CS2` → Edit → **Input Controls** → disable Touchscreen (so touches do not move the aim).
+- In CS2: tune sensitivity (`sensitivity 2.0` as a start; Settings → Mouse or console).
 
-Це найближче до ПК-відчуттів: 60 fps на 960×540 з мишкою грається цілком нормально.
+This is closest to a PC feel: 60 fps at 960×540 with a mouse plays fine.
 
-## 5.4 Комбінований варіант (поширений у спільноті Winlator)
+## 5.4 Combined layout (common in the Winlator community)
 
-- Ліва половина екрана — віртуальний джойстик руху (WASD).
-- Права — огляд/приціл мишкою через тач.
-- Окремі кнопки: стрибок, присідання, reload, use, crouch-walk.
-- У CS2 → Settings → Mouse: зниж чутливість до 1.2–1.6 — тач дає грубі рухи.
+- Left half of the screen — virtual joystick for movement (WASD).
+- Right half — aim/look via touch mouse.
+- Dedicated buttons: jump, crouch, reload, use, walk.
+- In CS2 → Settings → Mouse: drop sensitivity to 1.2–1.6 — touch input is coarse.
 
-## 5.5 Що покласти в autoexec під конкретний контролер
+## 5.5 autoexec lines per controller type
 
-- Геймпад: `joystick_enabled 1`, `sensitivity 2.0` (мишка не задіяна).
-- Тач-мишка: `sensitivity 1.4`, `zoom_sensitivity_ratio 0.8`.
-- BT/USB мишка: `sensitivity 2.0`, `zoom_sensitivity_ratio 1.0`, `m_rawinput 1`.
+- Gamepad: `joystick_enabled 1`, `sensitivity 2.0` (mouse unused).
+- Touch mouse: `sensitivity 1.4`, `zoom_sensitivity_ratio 0.8`.
+- BT/USB mouse: `sensitivity 2.0`, `zoom_sensitivity_ratio 1.0`, `m_rawinput 1`.
 
-## 5.6 Дрібниці
+## 5.6 Small notes
 
-- Поворот телефону: екран CS2 у контейнері — ландшафтний, Winlator повертає автоматично.
-- Екранна клавіатура Winlator перекриває низ екрана у `-windowed` — набирай команди в консолі, коли гра не в фокусі.
-- Якщо дотик клікає не туди — перевір, що в Input Controls не накладені один на один Pointer і Virtual Gamepad.
+- Orientation: the CS2 window is landscape; Winlator rotates automatically.
+- The Winlator on-screen keyboard covers the bottom of a `-windowed` game — type console commands when the game is not focused.
+- If touches click the wrong spot — check that Pointer and Virtual Gamepad are not stacked on top of each other in Input Controls.

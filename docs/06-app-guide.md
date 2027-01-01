@@ -1,83 +1,83 @@
-# 6. Застосунок CS2Phone: монітор і конфіги
+# 6. The CS2Phone app: monitor and configs
 
-CS2Phone — маленький Android-застосунок (Java, framework-only, ~30 КБ), який тримає під рукою все, що потрібно навколо CS2 на телефоні.
+CS2Phone is a small Android app (Java, framework-only, ~30 KB) that keeps everything around CS2 on a phone within reach.
 
-## 6.1 Встановлення
+## 6.1 Installation
 
-- Готовий APK — у **Releases** репозиторію (`CS2Phone-1.0.0.apk`).
-- Або збери сам: див. [README](../README.md) → «Збірка з вихідників».
-- Відкрий APK у «Файли» → дозволь встановлення з невідомих джерел (HyperOS: *Налаштування → Захист приватності → Встановлення невідомих застосунків*).
+- Ready APK — in the repository **Releases** (`CS2Phone-1.1.0.apk`).
+- Or build it yourself: see [README](../README.md) → "Building from source".
+- Open the APK in Files → allow installs from unknown sources (HyperOS/MIUI: *Settings → Privacy protection → Special permissions → Install unknown apps*).
 
-Запитувані дозволи:
-| Дозвіл | Навіщо |
+Requested permissions:
+| Permission | Purpose |
 |---|---|
-| `QUERY_ALL_PACKAGES` | знайти встановлений Winlator (Cmod, Bionic, GameHub) |
-| `SYSTEM_ALERT_WINDOW` | плаваючий монітор поверх гри |
-| `FOREGROUND_SERVICE` / `SPECIAL_USE` | монітор не вмирає, коли CS2Phone згорнуто |
-| `POST_NOTIFICATIONS` | обов'язкове сповіщення foreground-сервісу (Android 13+) |
+| `QUERY_ALL_PACKAGES` | find the installed Winlator (Cmod, Bionic, GameHub) |
+| `SYSTEM_ALERT_WINDOW` | floating monitor over the game |
+| `FOREGROUND_SERVICE` / `SPECIAL_USE` | monitor survives when CS2Phone is backgrounded |
+| `POST_NOTIFICATIONS` | foreground-service notification (Android 13+) |
 
-## 6.2 Головний екран
+## 6.2 Main screen
 
 ```
 CS2Phone
-POCO F7 · Android 15 · 12.0 GB RAM
+Redmi Note 13 Pro 5G · Android 14 · 12.0 GB RAM
 ┌──────────────┬──────────────┐
-│ БАТАРЕЯ      │ THERMAL      │
+│ BATTERY      │ THERMAL      │
 │ 38.5 °C +    │ none         │
 ├──────────────┼──────────────┤
-│ ВІЛЬНО RAM   │ ВІЛЬНО НА ДИСКУ │
+│ FREE RAM     │ FREE STORAGE │
 │ 7.2 GB       │ 312 GB       │
 └──────────────┴──────────────┘
-[ ▶ Запустити Winlator ]
-[ Монітор поверх гри ]
+[ ▶ Launch Winlator ]
+[ Monitor over game ]
 ...
 ```
 
-- Оновлення кожні 2 с, поки екран активний.
-- **THERMAL** фарбується: зелений (`none`/`light`), помаранчевий (`severe`, 3), червоний (`critical`, 4+).
-- Кнопка запуску сама знаходить встановлений Winlator (`com.winlator`, `com.winlator.cmod`, `com.winlator.bionic`, `com.gamehub`, або будь-який пакет із `winlator`/`gamehub` у назві). Якщо не знайдено — відкриває сторінку релізів Winlator.
+- Refreshes every 2 s while the screen is active.
+- **THERMAL** colors: green (`none`/`light`), orange (`severe`, 3), red (`critical`, 4+).
+- The launch button finds the installed Winlator automatically (`com.winlator`, `com.winlator.cmod`, `com.winlator.bionic`, `com.gamehub`, or any package containing `winlator`/`gamehub`). If none is found it opens the Winlator releases page.
 
-## 6.3 Плаваючий монітор
+## 6.3 Floating monitor
 
-Кнопка **«Монітор поверх гри»**:
-1. Перший раз застосунок попросить дозвіл **«Поверх інших застосунків»** → увімкни → повернись → натисни ще раз.
-2. З'явиться плашка:
+Button **"Monitor over game"**:
+1. The first time, the app asks for the **"Display over other apps"** permission → enable it → return → tap again.
+2. A chip appears:
 
 ```
 41.2°C  87%+  3.1 GB
 thermal: light  hr 0.42  free 312 GB
 ```
 
-- **Перетягнути** — затисни і тягни пальцем у будь-яке місце екрана.
-- **Тап** (без перетягування) — згорнути/розгорнути другий рядок.
-- Переживає згортання CS2Phone і перехід у Winlator. У шторці сповіщень — постійне сповіщення «CS2Phone · Монітор».
-- Кнопка на головному екрані стає **«Зупинити монітор»** поки сервіс працює.
-- Кольори другого рядка: сірий — усе ок, помаранчевий — `severe`, червоний — `critical`/`emergency`.
+- **Drag** — press and drag with a finger anywhere on screen.
+- **Tap** (without dragging) — collapse/expand the second line.
+- Survives backgrounding CS2Phone and switching to Winlator. A persistent "CS2Phone · Monitor" notification stays in the shade.
+- The main-screen button changes to **"Stop monitor"** while the service runs.
+- Second-line colors: grey — all fine, orange — `severe`, red — `critical`/`emergency`.
 
-Практичне читання:
-- `hr` (thermal headroom, API 30+): 1.0 — холодний телефон, < 0.3 — ось-ось почнуть душити частоту.
-- `87%+` — заряд іде, але знизь навантаження або від'єднай зарядку (нагрів).
-- `3.1 GB` — вільна RAM; менше 2 ГБ — закрий зайві застосунки, CS2 може вилетіти.
+Reading it:
+- `hr` (thermal headroom, API 30+): 1.0 is a cool phone, < 0.3 means throttling is about to start.
+- `87%+` — charging; consider unplugging (extra heat) if fps drops.
+- `3.1 GB` — free RAM; under 2 GB close background apps, CS2 may be killed.
 
-## 6.4 Конфіги на головному екрані
+## 6.4 Config cards on the main screen
 
-Три картки, всередині — вміст файлів із `config/` репозиторію (вони ж вшиті в APK як assets):
+Three cards, showing the contents of the `config/` files from the repository (bundled into the APK as assets):
 
-1. **КОНТЕЙНЕР WINLATOR — ПРЕСЕТ ПІД POCO F7** (`winlator-preset.md`) — «Скопіювати».
-2. **ПАРАМЕТРИ ЗАПУСКУ CS2 (SHORTCUT)** (`launch-options.txt` + рядок `-novid -console -w 1024 -h 576 -windowed +fps_max 60`) — «Скопіювати» / «Зберегти» → `Downloads/CS2Phone/cs2-launch-args.txt`.
-3. **autoexec.cfg** — «Скопіювати» / «В Downloads» → `Downloads/CS2Phone/autoexec.cfg`.
+1. **WINLATOR CONTAINER — PRESET** (`winlator-preset.md`) — "Copy".
+2. **CS2 LAUNCH OPTIONS (SHORTCUT)** (`launch-options.txt` + the line `-novid -console -w 1024 -h 576 -windowed +fps_max 60`) — "Copy" / "Save" → `Downloads/CS2Phone/cs2-launch-args.txt`.
+3. **autoexec.cfg** — "Copy" / "To Downloads" → `Downloads/CS2Phone/autoexec.cfg`.
 
-- «Скопіювати» кладе текст у буфер обміну → вставляєш у Winlator (довге натискання → Paste).
-- «Зберегти» / «В Downloads» пише файл через MediaStore у `Downloads/CS2Phone/` — без дозволу на сховище.
-- Текст карток виділяється пальцем (selectable) — можна скопіювати шматок вручну.
+- "Copy" puts the text on the clipboard → paste in Winlator (long-press → Paste).
+- "Save" / "To Downloads" writes a file via MediaStore into `Downloads/CS2Phone/` — no storage permission needed.
+- Card text is selectable with a finger (long-press to select parts manually).
 
-## 6.5 Збірка з вихідників
+## 6.5 Building from source
 
-Потрібно: JDK 17 + Android SDK build-tools 35.0.0 + platform android-35 (або лише `android.jar`). Без Gradle — чистий `aapt2`/`javac`/`d8`/`apksigner`.
+Requirements: JDK 17 + Android SDK build-tools 35.0.0 + platform android-35 (or just `android.jar`), Python 3. No Gradle — plain `aapt2` / `javac` / `d8` / `apksigner`.
 
 ```powershell
 .\scripts\build-apk.ps1
-# → dist\CS2Phone-1.0.0.apk
+# → dist\CS2Phone-1.1.0.apk
 ```
 
-Залежності: `aapt2.exe`, `d8.bat`, `zipalign.exe`, `apksigner.bat` з `build-tools\35.0.0`, `platforms\android-35\android.jar`, JDK 17 (`javac.exe`, `keytool.exe`). Скрипт шукає SDK у `%ANDROID_HOME%`, `%ANDROID_SDK_ROOT%`, `%LOCALAPPDATA%\Android\Sdk`, `C:\Android\sdk`. CI робить те саме на Linux через `scripts/build-apk.sh` (або еквівалентний виклик інструментів).
+The script looks for the SDK in `%ANDROID_HOME%`, `%ANDROID_SDK_ROOT%`, `%LOCALAPPDATA%\Android\Sdk`, `C:\Android\sdk`; JDK from `JAVA_HOME` or PATH. CI does the same on Linux via `scripts/build-apk.sh`.

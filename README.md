@@ -1,147 +1,153 @@
 # CS2Phone
 
-**CS2 на самому Poco F7 — без ПК.** Гра крутиться на залізі телефона: Winlator (Wine + Box64) виконує x86-64 CS2, DXVK перекладає DirectX 11 у Vulkan, Turnip веде це на Adreno 825.
+**Counter-Strike 2 on the phone itself — no PC, no streaming.** Winlator (Wine + Box64) runs x86-64 CS2 on the phone's own ARM64 chip, DXVK translates DirectX 11 to Vulkan, and the graphics driver talks to the phone's GPU.
 
-Цей репозиторій — «штучка» навколо цього: Android-застосунок **CS2Phone**, який перевіряє телефон перед матчем, запускає Winlator, тримає поверх гри монітор температури/пам'яті/thermal-статусу і тримає під рукою готові конфіги CS2 (пресет контейнера, параметри запуску, `autoexec.cfg`).
+This repo is the toolkit around that: the **CS2Phone** Android app, which checks the phone before a match, launches Winlator, keeps a floating temperature/memory/thermal monitor on top of the game, and bundles ready-to-paste CS2 configs (container preset, launch options, `autoexec.cfg`).
 
 ```
-┌────────────────────── Poco F7 (Snapdragon 8s Gen 4, 12 ГБ RAM) ──────────────────────┐
-│  CS2.exe (x86-64)                                                                    │
+┌────────────────────── Android phone (ARM64, 8+ GB RAM) ─────────────────────────────┐
+│  cs2.exe (x86-64)                                                                    │
 │     │  DirectX 11                                                                     │
 │     ▼                                                                                 │
-│  DXVK  ──►  Vulkan  ──►  Turnip (Mesa)  ──►  Adreno 825                              │
+│  DXVK  ──►  Vulkan  ──►  GPU driver (Turnip on Adreno, Vortek/VirGL on other GPUs)  │
 │     ▲                                                                                 │
 │  Wine ──► Box64 (x86-64 → ARM64)                                                     │
-│  Winlator 11.3 (Android-застосунок, контейнер)                                       │
+│  Winlator 11.3 (Android app, container)                                              │
 └───────────────────────────────────────────────────────────────────────────────────────┘
-        ▲ запускає / моніторить
-  CS2Phone APK: статус · кнопка «Запустити Winlator» · плаваючий монітор · конфіги
+        ▲ launches / monitors
+  CS2Phone APK: status tiles · "Launch Winlator" button · floating monitor · configs
 ```
 
+**Works on any reasonably modern ARM64 Android phone** (Android 10+, 8+ GB RAM recommended, ~85 GB free storage). It is not tied to one model. The current reference/test device is a **Redmi Note 13 Pro 5G** (MediaTek Dimensity 7200-Ultra, Mali-G610 MC4); Snapdragon/Adreno devices (e.g. 8-series chips) are the other main path and usually have better Winlator graphics-driver support (Turnip).
+
 ---
 
-## Що вміє застосунок CS2Phone
+## What the CS2Phone app does
 
-| Екран | Що робить |
+| Screen | What it does |
 |---|---|
-| Статус (оновлення кожні 2 с) | температура батареї °C, thermal-статус Android (none → shutdown), вільна RAM, вільне місце на диску |
-| **▶ Запустити Winlator** | знаходить встановлений Winlator (звичайний, Cmod, Bionic або GameHub) і відкриває його; якщо не знайдено — відкриває сторінку завантаження |
-| **Монітор поверх гри** | плаваюча плашка поверх Winlator: `41.2°C  87%+  3.1 GB` / `thermal: light  hr 0.42  free 312 GB`. Перетягується пальцем, тап — згорнути. Працює як foreground service, не вмирає при згортанні CS2Phone |
-| Контейнер Winlator | пресет під Poco F7: Turnip, DXVK, Box64 Performance, 1280×720, ALSA 40 ms — кнопка «Скопіювати» |
-| Параметри запуску CS2 | `-novid -console -w 1024 -h 576 -windowed +fps_max 60` — копіювати / зберегти в Downloads |
-| `autoexec.cfg` | `fps_max 60`, чистий HUD, радар і хрест під маленький екран — копіювати / зберегти в `Downloads/CS2Phone/` |
+| Status (refreshes every 2 s) | battery temperature °C, Android thermal status (none → shutdown), free RAM, free storage |
+| **▶ Launch Winlator** | finds whichever Winlator build is installed (official, Cmod, Bionic, GameHub) and opens it; if none is found, opens the download page |
+| **Monitor over game** | floating chip drawn over Winlator: `41.2°C  87%+  3.1 GB` / `thermal: light  hr 0.42  free 312 GB`. Drag to move, tap to collapse. Runs as a foreground service, survives switching away from CS2Phone |
+| Winlator container | clean preset: graphics driver choices per GPU, DXVK, Box64 preset, 960×540/1280×720, ALSA — **Copy** button |
+| CS2 launch options | `-novid -console -w 1024 -h 576 -windowed +fps_max 60` — copy or save to Downloads |
+| `autoexec.cfg` | `fps_max 60`, clean HUD, radar and crosshair sized for a phone screen — copy or save to `Downloads/CS2Phone/` |
 
-Застосунок — чистий Android framework (Java, без AndroidX, Gradle і сторонніх бібліотек), ~30 КБ APK, дозволи: overlay, foreground service, notifications, список застосунків.
+The app is pure Android framework (Java, no AndroidX, no Gradle, no third-party libraries), ~30 KB APK. Permissions: overlay, foreground service, notifications, package list (to find Winlator).
 
 ---
 
-## Швидкий старт
+## Quick start
 
-### 1. Поставити Winlator 11.3
+### 1. Install Winlator 11.3
 
 APK: [github.com/brunodev85/winlator/releases](https://github.com/brunodev85/winlator/releases/latest) → `Winlator_11.3.apk`.
-Дозволь у HyperOS встановлення з невідомих джерел, відкрий Winlator один раз — він розпакує контейнери.
+Allow installing from unknown sources (HyperOS/MIUI: *Settings → Privacy protection → Special permissions → Install unknown apps*), open Winlator once — it unpacks its container assets.
 
-### 2. Поставити CS2Phone APK
+If official Winlator 11.3 is unstable on your GPU, try **Winlator Cmod** (github.com/coffincolors/winlator) or **Winlator Bionic** — CS2Phone detects those too.
 
-Готовий APK лежить у **Releases** репозиторію (`CS2Phone-1.0.0.apk`) або в **Actions → останній запуск → Artifacts**.
-Або збери сам: `.\scripts\build-apk.ps1` → `dist\CS2Phone-1.0.0.apk`.
+### 2. Install the CS2Phone APK
 
-### 3. Створити контейнер
+Grab `CS2Phone-1.1.0.apk` from **Releases**, or from **Actions → latest run → Artifacts**.
+Or build it yourself: `.\scripts\build-apk.ps1` → `dist\CS2Phone-1.1.0.apk`.
 
-Відкрий CS2Phone → розділ **«Контейнер Winlator — пресет під Poco F7»** → скопіюй.
-Winlator → `+` (новий контейнер, назва `CS2`) → встав значення:
+### 3. Create a container
 
-- Screen size **1280×720** (перший запуск — 960×540), DPI 240
-- Graphics driver **Turnip (Vulkan)**; чорний екран → **Vortek**; і він не завівся → VirGL
-- DX Wrapper **DXVK**
-- Advanced → Box64 preset **Performance**; краш на старті → **Stability**
+Open CS2Phone → section **"WINLATOR CONTAINER — PRESET"** → **Copy**.
+Winlator → `+` (new container, name it `CS2`) → paste values:
+
+- Screen size **960×540** for the first try (1280×720 later if it holds), DPI 240
+- Graphics driver: **Adreno/Snapdragon** → **Turnip (Vulkan)**; black screen → **Vortek** → **VirGL**.
+  **Mali/MediaTek (e.g. Dimensity 7200-Ultra in Redmi Note 13 Pro 5G)** → start with **Vortek** if Winlator lists it for your GPU, otherwise **VirGL**; Turnip is Adreno-only
+- DX Wrapper **DXVK** (falls back to Gladio/WineD3D only if DXVK cannot start — expect much lower fps)
+- Advanced → Box64 preset **Performance**; crashes on start → **Stability**
 - Audio **ALSA**, latency 40 ms
 
-### 4. Поставити Steam і CS2 всередину контейнера
+### 4. Install Steam and CS2 inside the container
 
-Детально: [docs/03-steam-and-cs2.md](docs/03-steam-and-cs2.md). Коротко:
-1. У контейнері `CS2` запусти `SteamSetup.exe` (завантажується з store.steampowered.com у браузері телефона → `Download/`), залогінься (потрібен Steam Guard).
-2. Бібліотека → Counter-Strike 2 → Встановити (**67 ГБ**, потрібно ~75 ГБ вільного місця).
-3. Перший запуск — довгий: компіляція шейдерів і прогрів DXVK.
+Full walkthrough: [docs/03-steam-and-cs2.md](docs/03-steam-and-cs2.md). Short version:
+1. Inside the `CS2` container run `SteamSetup.exe` (download it in the phone browser → `Download/`), sign in (Steam Guard required).
+2. Library → Counter-Strike 2 → Install (**67 GB**; keep ~85 GB free).
+3. First launch is slow: shader compilation and DXVK warm-up.
 
-### 5. Ярлик CS2 + гра
+### 5. CS2 shortcut and play
 
-Winlator → Shortcuts → Add → `cs2.exe` → Params: встав з CS2Phone (`-novid -console -w 1024 -h 576 -windowed +fps_max 60`) → Force Fullscreen ON → Virtual Desktop OFF.
+Winlator → Shortcuts → Add → `cs2.exe` → Params: paste from CS2Phone (`-novid -console -w 1024 -h 576 -windowed +fps_max 60`) → Force Fullscreen ON → Virtual Desktop OFF.
 
-Далі щоразу: **CS2Phone → «Запустити Winlator» → «Монітор поверх гри» → ярлик CS2**.
+Every session after that: **CS2Phone → Launch Winlator → Monitor over game → CS2 shortcut**.
 
-`autoexec.cfg`: у CS2Phone натисни **«В Downloads»** → файл у `Downloads/CS2Phone/autoexec.cfg` → Winlator-провідником поклади у `...\Counter-Strike Global Offensive\game\csgo\cfg\autoexec.cfg` (шлях у [docs/04-settings-and-tuning.md](docs/04-settings-and-tuning.md)).
+`autoexec.cfg`: tap **"To Downloads"** in CS2Phone → file lands in `Downloads/CS2Phone/autoexec.cfg` → copy it in Winlator's file manager to `...\Counter-Strike Global Offensive\game\csgo\cfg\autoexec.cfg` (paths in [docs/04-settings-and-tuning.md](docs/04-settings-and-tuning.md)).
 
 ---
 
-## Реалістичні очікування на Poco F7
+## Realistic expectations
 
-| Параметр | Реальність |
+| Item | Reality |
 |---|---|
-| Роздільна здатність | 960×540 … 1280×720, низькі/середні налаштування |
-| Швидкість | орієнтовно **30–60 fps** у бою на 960×540–1024×576; очікуй просідів під дим/коктейлі |
-| Час входу в матч | 1–3 хв на прогрів, перший запуск після оновлення — довший |
-| **Офіційний матчмейкінг (VAC)** | **не працює** під Wine/Box64: VAC не проходить перевірку. Грай офлайн з бото́м, на спільнотних серверах без VAC, в aim-практиці |
-| Керування | тач-контролери Winlator + віртуальна миша; геймпад/мишка по Bluetooth — краще |
-| Нагрів | корпус гріється, тримай чохол знятим; «Монітор» покаже thermal-статус |
+| Resolution | 960×540 … 1024×576 is the sweet spot; 1280×720 only on strong GPUs/CPU presets |
+| Speed | flagship Snapdragon/Adreno: roughly **30–60 fps** in combat at 960×540–1024×576 (dips under smoke/Molotov); mid-range MediaTek/Mali such as Dimensity 7200-Ultra: expect lower, often **15–35 fps** — tune settings per [docs/04-settings-and-tuning.md](docs/04-settings-and-tuning.md) |
+| Match join time | 1–3 min warm-up; first launch after a game update is longer |
+| **Official matchmaking (VAC)** | **does not work** under Wine/Box64: VAC attestation fails. Play offline with bots, non-VAC community servers, aim practice |
+| Controls | Winlator touch layouts / virtual mouse; a Bluetooth or USB gamepad/mouse+keyboard is much better |
+| Heat | the phone gets warm; take the case off, watch `Monitor` thermal status |
+| Storage | ~85 GB free before starting (CS2 ~67 GB + Steam prefix + shader cache) |
 
-Це не повноцінна заміна ПК для рейтингу — це CS2, який працює на самому телефоні.
+This is not a full replacement for a gaming PC for ranked play — it is CS2 running on the phone itself.
 
 ---
 
-## Збірка з вихідників
+## Building from source
 
-Потрібно: **JDK 17**, **Android SDK** (`build-tools;35.0.0` + `platforms;android-35`), **Python 3**. Gradle не потрібен — збірка йде напряму інструментами SDK:
+Requirements: **JDK 17**, **Android SDK** (`build-tools;35.0.0` + `platforms;android-35`), **Python 3**. No Gradle — the build calls SDK tools directly:
 
 ```
-aapt2 compile → aapt2 link (+ assets з config/) → javac → d8 → merge classes.dex → zipalign → apksigner
+aapt2 compile → aapt2 link (+ config/ as assets) → javac → d8 → merge classes.dex → zipalign → apksigner
 ```
 
 ```powershell
 .\scripts\build-apk.ps1
-# APK: dist\CS2Phone-1.0.0.apk (підписаний debug-ключем, ставиться на телефон)
+# APK: dist\CS2Phone-1.1.0.apk (debug-signed, installable on the phone)
 ```
 
-Скрипт шукає SDK у `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `%LOCALAPPDATA%\Android\Sdk`, `C:\Android\sdk`. JDK — у `JAVA_HOME` або `javac`/`keytool`/`java` з `PATH`. Debug-keystore генерується один раз у `keystore\debug.keystore` (в `.gitignore`).
+The script looks for the SDK in `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `%LOCALAPPDATA%\Android\Sdk`, `C:\Android\sdk`. JDK is taken from `JAVA_HOME` or `javac`/`keytool`/`java` on `PATH`. A debug keystore is generated once at `keystore\debug.keystore` (gitignored).
 
-Linux/CI: `bash scripts/build-apk.sh` — той самий конвеєр (`.github/workflows/android.yml` ставить SDK, збирає APK на кожен push, а на тег `v*` публікує GitHub Release з `CS2Phone-<версія>.apk`).
+Linux/CI: `bash scripts/build-apk.sh` — same pipeline; `.github/workflows/android.yml` installs the SDK, builds an APK on every push, and on a `v*` tag publishes a GitHub Release with `CS2Phone-<version>.apk`.
 
-## Структура
+## Repository layout
 
 ```
 CS2Phone/
-├─ app/src/main/                     # Android-застосунок (Java, framework-only, без Gradle)
+├─ app/src/main/                     # Android app (Java, framework-only, no Gradle)
 │  ├─ AndroidManifest.xml
 │  ├─ java/com/cs2phone/app/
-│  │  ├─ MainActivity.java           # статус, запуск Winlator, конфіги, копіювання/збереження
-│  │  ├─ DeviceProbe.java            # батарея, thermal, RAM, диск
-│  │  └─ OverlayService.java         # плаваючий монітор поверх Winlator
-│  └─ res/                           # іконка, тема, кольори
-├─ config/                           # єдине джерело конфігів; пакується в APK як assets
-│  ├─ winlator-preset.md             # пресет контейнера під Poco F7
-│  ├─ launch-args.txt                # один рядок параметрів CS2 для ярлика
-│  ├─ launch-options.txt             # розбір параметрів
-│  └─ autoexec.cfg                   # налаштування CS2 під телефон
+│  │  ├─ MainActivity.java           # status tiles, launch Winlator, configs, copy/save
+│  │  ├─ DeviceProbe.java            # battery, thermal, RAM, storage
+│  │  └─ OverlayService.java         # floating monitor over Winlator
+│  └─ res/                           # icon, theme, colors
+├─ config/                           # single source of configs; packed into the APK as assets
+│  ├─ winlator-preset.md             # container preset by GPU family
+│  ├─ launch-args.txt                # one-line CS2 shortcut params
+│  ├─ launch-options.txt             # explanation of each param
+│  └─ autoexec.cfg                   # CS2 settings for a phone screen
 ├─ scripts/
-│  ├─ build-apk.ps1                  # збірка на Windows
-│  ├─ build-apk.sh                   # збірка на Linux/CI
-│  └─ merge_dex.py                   # вкладає classes.dex в APK
-├─ docs/                             # інструкції українською
-├─ .github/workflows/android.yml     # CI: APK на push + Release на тег v*
+│  ├─ build-apk.ps1                  # Windows build
+│  ├─ build-apk.sh                   # Linux/CI build
+│  └─ merge_dex.py                   # packs classes.dex into the APK
+├─ docs/                             # English guides
+├─ .github/workflows/android.yml     # CI: APK on push + Release on tag v*
 ├─ README.md · LICENSE · .gitignore
 ```
 
-## Документація
+## Documentation
 
-1. [Як воно працює: Box64, Wine, DXVK, Turnip](docs/01-how-it-runs.md)
-2. [Встановлення Winlator 11.3 і створення контейнера](docs/02-install-winlator.md)
-3. [Steam і CS2 всередині контейнера](docs/03-steam-and-cs2.md)
-4. [Налаштування, пресети, розгін fps, autoexec](docs/04-settings-and-tuning.md)
-5. [Керування: тач, віртуальна миша, геймпад](docs/05-controls.md)
-6. [Застосунок CS2Phone: монітор і конфіги](docs/06-app-guide.md)
-7. [Усунення проблем](docs/07-troubleshooting.md)
+1. [How it runs: Box64, Wine, DXVK, Vulkan/Turnip/VirGL](docs/01-how-it-runs.md)
+2. [Installing Winlator 11.3 and creating a container](docs/02-install-winlator.md)
+3. [Steam and CS2 inside the container](docs/03-steam-and-cs2.md)
+4. [Video settings, fps tuning, autoexec](docs/04-settings-and-tuning.md)
+5. [Controls: touch, virtual mouse, gamepad](docs/05-controls.md)
+6. [The CS2Phone app: monitor and configs](docs/06-app-guide.md)
+7. [Troubleshooting](docs/07-troubleshooting.md)
 
-## Ліцензія
+## License
 
-MIT — див. [LICENSE](LICENSE). Counter-Strike, Steam — торгові марки Valve Corporation; Winlator — brunodev85; проєкт не афілійований з Valve чи Winlator.
+MIT — see [LICENSE](LICENSE). Counter-Strike and Steam are trademarks of Valve Corporation; Winlator is by brunodev85; this project is not affiliated with Valve or Winlator.

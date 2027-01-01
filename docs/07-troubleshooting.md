@@ -1,70 +1,71 @@
-# 7. Усунення проблем
+# 7. Troubleshooting
 
-## 7.1 Winlator не стартує / контейнер не створюється
+## 7.1 Winlator does not start / container fails to create
 
-| Симптом | Причина | Рішення |
+| Symptom | Cause | Fix |
 |---|---|---|
-| Winlator вилітає при старті | HyperOS душить фон або несумісний Turnip | Налаштування → Застосунки → Winlator → Батарея → «Без обмежень»; спробуй Winlator Cmod або Bionic |
-| «Error: couldn't extract ...» | Мало місця або обірване завантаження | Перевір ≥ 85 ГБ вільного; перезавантаж APK (sha256 нижче) |
-| Чорний екран після Run | Turnip не тягне Adreno 825 у цій збірці | Edit → Graphics driver → **Vortek** → Save → Run; якщо і він чорний → **VirGL** |
-| Контейнер вмирає через 1–2 хв | Thermal throttling / пам'ять | Зніми чохол, закрий Chrome, перевір `Монітор` |
+| Winlator crashes at launch | OEM battery manager kills/unstable build | Settings → Apps → Winlator → Battery → "No restrictions"; try Winlator Cmod or Bionic |
+| "Error: couldn't extract ..." | Low storage or interrupted download | Check ≥ 85 GB free; re-download APK (sha256 below) |
+| Black screen after Run | Graphics driver does not work on this GPU | Edit → Graphics driver → **Vortek** → Save → Run; still black → **VirGL**. On Mali (Dimensity/Exynos) Turnip is not available — use Vortek or VirGL |
+| Container dies after 1–2 min | Thermal throttling / memory | Take the case off, close Chrome, check the **Monitor** |
+| Winlator runs but is very slow | Software GPU path (VirGL) or weak SoC | Lower resolution to 960×540, Box64 Stability, close background apps |
 
 sha256 `Winlator_11.3.apk`: `5593adf02d807874fed7a734bdc90b9bbbdd85aae1f4403c38369f17799630dc`.
 
 ## 7.2 Steam
 
-| Симптом | Рішення |
+| Symptom | Fix |
 |---|---|
-| Вікно Steam чорне | У параметрах ярлика `steam.exe` додай `-no-cef-sandbox`; перевір DXVK |
-| Вічне «Connecting Steam account» | Закрий контейнер повністю, перезапусти; перевір час телефону; вимкни VPN |
-| Steam не дає встановити CS2 | Перевір вільне місце у `C:` контейнера; Steam → Settings → Downloads → Storage |
-| Помилка `steamwebhelper` | Додай `-cef-disable-gpu` до параметрів `steam.exe` |
-| Забув пароль / Steam Guard | Виконай вхід через резервні коди на іншому пристрої |
+| Steam window is black | Add `-no-cef-sandbox` to the `steam.exe` shortcut params; check DXVK is active |
+| Endless "Connecting Steam account" | Close the container completely, restart; check phone clock; disable VPN |
+| Steam refuses to install CS2 | Check free space on `C:` in the container; Steam → Settings → Downloads → Storage |
+| `steamwebhelper` error | Add `-cef-disable-gpu` to `steam.exe` params |
+| Forgot password / Steam Guard | Use backup codes or sign in from another device |
 
-## 7.3 CS2 не запускається
+## 7.3 CS2 does not start
 
-| Симптом | Що робити |
+| Symptom | Fix |
 |---|---|
-| Чорне вікно, потім вихід | Запусти `cs2.exe` з ярлика (не з Steam); додай `-console -novid`; подивись лог у консолі Winlator |
-| Падає на `CreateDevice` / D3D11 | Зміни Graphics driver Turnip → Vortek; або DXVK → вбудована стабільна версія |
-| Помилка `Failed to load steam.dll` | Запускай через Steam або переконайся, що ярлик вказує на `game\cs2.exe` у теці гри |
-| Нескінченне завантаження на «Завантаження ресурсів» | Перевір інтернет у контейнері; запусти Steam → Library → правий клік CS2 → Properties → Verify integrity of game files |
-| Виліт після 10–20 хв | Перегрів (див. Монітор) або Box64: перемкни пресет Performance → Stability |
-| Дуже повільно (10–15 fps) | 1280×720 → 960×540; вимкни FSR; перевір, що CS2 у `-windowed`, а не в повному розмірі екрана; закрий Chrome |
-| VAC / «Secure» сервери не пускають | Очікувано: VAC під Wine/Box64 недоступний. Грай офлайн/спільнотні сервери |
-| Гра текстури чорні/відсутні | Старий DXVK кеш: видали теку `.../steamapps/shadercache` і перезапусти |
+| Black window, then exits | Launch `cs2.exe` from the shortcut (not from Steam); add `-console -novid`; read the console output |
+| Crashes in `CreateDevice` / D3D11 | Change graphics driver: Turnip → Vortek → VirGL; or switch DXVK version |
+| `Failed to load steam.dll` | Launch through Steam, or make sure the shortcut points to `game\cs2.exe` inside the game folder |
+| Stuck on "Loading resources" | Check internet inside the container; Steam → Library → right-click CS2 → Properties → Verify integrity of game files |
+| Exits after 10–20 min | Overheat (watch the Monitor) or Box64: switch Performance → Stability |
+| Very slow (10–15 fps) | 1280×720 → 960×540; disable FSR; make sure the game is `-windowed`; close Chrome; on Mali/Dimensity expect lower numbers |
+| VAC / "Secure" servers reject | Expected: VAC under Wine/Box64 is unavailable. Play offline / community servers |
+| Black or missing textures | Stale DXVK cache: delete `.../steamapps/shadercache` and restart |
 
-## 7.4 Звук
+## 7.4 Audio
 
-| Симптом | Рішення |
+| Symptom | Fix |
 |---|---|
-| Тріск / заїкання | ALSA latency 40 → 70 ms у контейнері; закрий зайві застосунки |
-| Звуку немає зовсім | Audio driver ALSA/PulseAudio; перезапусти контейнер; у CS2 Audio → перевір пристрій |
-| Звук є тільки в навушниках | Перемкни вихід у Winlator Audio або в Android |
+| Crackle / stutter | ALSA latency 40 → 70 ms in the container; close background apps |
+| No sound at all | Audio driver ALSA/PulseAudio; restart the container; check the device in CS2 Audio settings |
+| Sound only in headphones | Switch the output in Winlator Audio or Android |
 
-## 7.5 Керування
+## 7.5 Controls
 
-| Симптом | Рішення |
+| Symptom | Fix |
 |---|---|
-| Мишка не рухає приціл | Input Controls → увімкни Pointer/Relative Mouse; у CS2 `m_rawinput 1` |
-| Курсор виходить за вікно | Force Fullscreen ON або Capture Mouse у налаштуваннях контейнера |
-| Геймпад не бачиться | Input Controls → перевір XInput; під'єднай до запуску контейнера |
-| Тач-кнопки перекривають HUD | Перетягни елементи в редакторі Input Controls або зменш їх |
+| Mouse does not move the aim | Input Controls → enable Pointer/Relative Mouse; in CS2 `m_rawinput 1` |
+| Cursor leaves the window | Force Fullscreen ON or Capture Mouse in container settings |
+| Gamepad not detected | Input Controls → check XInput; connect the gamepad before starting the container |
+| Touch buttons cover the HUD | Drag elements in the Input Controls editor or shrink them |
 
 ## 7.6 CS2Phone
 
-| Симптом | Рішення |
+| Symptom | Fix |
 |---|---|
-| «Дай дозвіл Поверх інших застосунків» знову і знову | Налаштування → Застосунки → CS2Phone → «Поверх інших застосунків» → ON; повернися в застосунок |
-| Монітор зникає при переході в Winlator | Перевір: Налаштування → Батарея → CS2Phone → «Без обмежень»; сповіщення в шторці має висіти |
-| Кнопка «Завантажити Winlator» замість «Запустити» | Winlator не встановлено або інша назва пакета; відкрий сторінку релізів, встанови, перезапусти CS2Phone |
-| Плитки показують «—» | Батарея/датчики ще не віддали перше значення — зачекай 2 с; перезапусти застосунок |
-| APK не встановлюється | Невідомі джерела для «Файлів» не дозволені (HyperOS) або APK не підписаний — збери/скачай з Releases |
-| Порожні картки конфігів | Зібрано без assets — перезбери через `scripts/build-apk.ps1` (пакує `config/`) |
+| "Grant Display over other apps" keeps appearing | Settings → Apps → CS2Phone → Display over other apps → ON; return to the app |
+| Monitor disappears when switching to Winlator | Settings → Battery → CS2Phone → "No restrictions"; the notification must stay in the shade |
+| Button says "Download Winlator" instead of "Launch" | Winlator not installed or package name is unusual; open the releases page, install, restart CS2Phone |
+| Tiles show "—" | Battery/sensors have not delivered the first value yet — wait 2 s, restart the app |
+| APK won't install | Unknown sources not allowed for Files (HyperOS/MIUI) or APK is unsigned — build/download from Releases |
+| Config cards are empty | Built without assets — rebuild with `scripts/build-apk.ps1` (packs `config/`) |
 
-## 7.7 Діагностика
+## 7.7 Diagnostics
 
-- Winlator контейнер → Edit → Advanced → увімкни `WINEDEBUG=+err` (потім вимкни), логи видно в консолі ярлика.
-- `DXVK_HUD=fps,ram` в Environment variables — лічильник fps і RAM DXVK поверх гри.
-- `CS2Phone` показує temperature/thermal/RAM/disk — якщо в бою fps провалюється, глянь спершу `Монітор`: `thermal: severe` → це не оптимізація, це тротлінг.
-- Перевірка цілісності файлів CS2 через Steam після краху — перше, що варто робити.
+- Winlator container → Edit → Advanced → enable `WINEDEBUG=+err` (turn off afterwards); logs in the shortcut console.
+- `DXVK_HUD=fps,ram` in container Environment variables — DXVK FPS/RAM overlay.
+- `CS2Phone` shows temperature/thermal/RAM/disk — if fps drops mid-match, check `Monitor` first: `thermal: severe` means throttling, not a settings issue.
+- Verifying CS2 files in Steam is the first thing to do after a crash.

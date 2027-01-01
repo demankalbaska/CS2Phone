@@ -5,8 +5,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${VERSION:-1.0.0}"
-VERSION_CODE="${VERSION_CODE:-1}"
+VERSION="${VERSION:-1.1.0}"
+VERSION_CODE="${VERSION_CODE:-2}"
 BUILD_TOOLS_VERSION="${BUILD_TOOLS_VERSION:-35.0.0}"
 PLATFORM="${PLATFORM:-android-35}"
 

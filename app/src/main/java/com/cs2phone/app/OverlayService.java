@@ -124,7 +124,7 @@ public class OverlayService extends Service {
         return new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_monitor)
                 .setContentTitle("CS2Phone")
-                .setContentText("Монітор: температура, RAM, thermal")
+                .setContentText("Monitor: battery temp, RAM, thermal")
                 .setOngoing(true)
                 .setContentIntent(open)
                 .build();

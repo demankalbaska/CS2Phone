@@ -1,43 +1,55 @@
-ПРЕСЕТ КОНТЕЙНЕРА WINLATOR ДЛЯ POCO F7 (Snapdragon 8s Gen 4 · Adreno 825 · 12 GB RAM)
+WINLATOR CONTAINER PRESET (generic ARM64 Android phone)
+Reference/test device: Redmi Note 13 Pro 5G (Dimensity 7200-Ultra, Mali-G610 MC4, 12 GB RAM)
 
-Новий контейнер: Winlator 11.3 (brunodev85) або Winlator Cmod — назви його CS2.
-Далі — Winlator -> Containers -> три крапки на CS2 -> Edit.
+Works on any ARM64 phone with Android 10+ and 8+ GB RAM; GPU family decides the driver path.
+
+New container: Winlator 11.3 (brunodev85) or Winlator Cmod — name it CS2.
+Then Winlator -> Containers -> three dots on CS2 -> Edit.
 
 GENERAL / DISPLAY
-  Screen size            1280 x 720   (перший запуск — 960 x 540)
+  Screen size            960 x 540   (first run; 1280 x 720 only if fps allows)
   Screen DPI             240
   Resolution scale       100%
 
 GRAPHICS DRIVER
-  Graphics driver        Turnip (Vulkan)
-  Якщо чорний екран     Vortek (є в Winlator 11.3)
-  Якщо і Vortek чорний  VirGL (працює майже все, але повільно)
+  Snapdragon / Adreno    Turnip (Vulkan)
+    black screen         Vortek (in Winlator 11.3)
+    still black          VirGL (almost everything works, but slower)
+  MediaTek / Exynos (Mali)
+    first try            Vortek if Winlator offers it for your GPU
+    otherwise            VirGL (Turnip is Adreno-only)
+  Not sure              try each in this order until the desktop appears
 
 DIRECTX
-  DX Wrapper             DXVK (CS2 малює через DirectX 11 -> Vulkan)
-  DXVK version           збірка всередині Winlator 11.3 (Version Manager уже має 2.x)
-  VKD3D                  не потрібен (це для DX12)
+  DX Wrapper             DXVK (CS2 draws DirectX 11 -> Vulkan)
+  DXVK version           build inside Winlator 11.3 (Version Manager already has 2.x)
+  VKD3D                  not needed (that is for DX12)
 
 ADVANCED
   Box64 preset           Performance
-  Якщо падає на старті   Stability
-  Box64 version          вбудований у Winlator 11.3
-  Environment variables  DXVK_HUD=fps,ram   (на час налаштування; прибери після)
+    crashes on start     Stability
+  Box64 version          bundled with Winlator 11.3
+  Environment variables  DXVK_HUD=fps,ram   (while tuning; remove afterwards)
 
 AUDIO
   Driver                 ALSA
-  Latency                40 ms  (тріск -> 70 ms)
+  Latency                40 ms  (crackle -> 70 ms)
 
 SHORTCUT CS2 (Shortcuts -> Add)
-  Exe                    steam.exe   (запуск Steam у контейнері)
-  Після входу в Steam    бібліотека -> Counter-Strike 2 -> Install (67 GB)
-  Другий ярлик           cs2.exe -> Params: -novid -console -w 1024 -h 576 -windowed +fps_max 60
+  Exe                    steam.exe   (to install Steam inside the container)
+  After signing in       Library -> Counter-Strike 2 -> Install (67 GB)
+  Second shortcut        cs2.exe -> Params: -novid -console -w 1024 -h 576 -windowed +fps_max 60
   Force Fullscreen       ON
   Virtual Desktop        OFF
 
-ЩО НЕ ЧІПАТИ В ПЕРШИЙ ЗАПУСК
-  не міняй Box64 version і DXVK version — спочатку перевір базовий набір.
-  Бібліотеки Wine (wine-mono, wine-gecko) Winlator ставить сам.
+DO NOT TOUCH ON FIRST RUN
+  Do not change Box64 version or DXVK version — verify the baseline first.
+  Wine libraries (wine-mono, wine-gecko) are installed by Winlator itself.
 
-VAC: офіційний матчмейкінг CS2 (VAC) під Wine/Box64 не проходить перевірку.
-Грай офлайн з ботами, на спільнотних серверах без VAC, в aim-практиці.
+EXPECTATIONS
+  Snapdragon/Adreno flagships: ~30-60 fps at 960x540-1024x576 with low settings.
+  Mid-range Mali phones (e.g. Dimensity 7200-Ultra / Mali-G610): lower, often 15-35 fps;
+  use 960x540, low settings and measure before pushing resolution up.
+
+VAC: official CS2 matchmaking (VAC) does not pass under Wine/Box64.
+Play offline with bots, non-VAC community servers, or aim practice.

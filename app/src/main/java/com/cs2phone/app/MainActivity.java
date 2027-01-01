@@ -204,7 +204,7 @@ public class MainActivity extends Activity {
             }
             return new String(out.toByteArray(), StandardCharsets.UTF_8).trim();
         } catch (Exception e) {
-            return "(файл " + name + " відсутній в APK)";
+            return "(file " + name + " missing from APK)";
         }
     }
 
@@ -253,35 +253,35 @@ public class MainActivity extends Activity {
         root.addView(label(device, 12f, getColor(R.color.dim), false, false));
 
         // Live status grid
-        LinearLayout tileTemp = gridTile("БАТАРЕЯ", view -> tempValue = view);
+        LinearLayout tileTemp = gridTile("BATTERY", view -> tempValue = view);
         LinearLayout tileThermal = gridTile("THERMAL", view -> thermalValue = view);
-        LinearLayout tileRam = gridTile("ВІЛЬНО RAM", view -> ramValue = view);
-        LinearLayout tileStorage = gridTile("ВІЛЬНО НА ДИСКУ", view -> storageValue = view);
+        LinearLayout tileRam = gridTile("FREE RAM", view -> ramValue = view);
+        LinearLayout tileStorage = gridTile("FREE STORAGE", view -> storageValue = view);
         root.addView(gridRow(tileTemp, tileThermal));
         root.addView(gridRow(tileRam, tileStorage));
 
         // Primary actions
-        launchButton = button("▶ Запустити Winlator", true, this::launchWinlator);
+        launchButton = button("▶ Launch Winlator", true, this::launchWinlator);
         root.addView(launchButton);
-        overlayButton = button("Монітор поверх гри", false, this::toggleOverlay);
+        overlayButton = button("Monitor over game", false, this::toggleOverlay);
         root.addView(overlayButton);
 
         TextView hint = label(
-                "Монітор — плаваюча плашка поверх Winlator: температура батареї, заряд, вільна RAM, thermal-статус. "
-                        + "Перетягуй пальцем, тап — згорнути.",
+                "Monitor — a floating chip over Winlator: battery temperature, charge, free RAM, thermal status. "
+                        + "Drag to move, tap to collapse.",
                 12f, getColor(R.color.dim), false, false);
         hint.setPadding(dp(4), dp(8), dp(4), 0);
         root.addView(hint);
 
         // Config assets (bundled from repo config/)
         final String preset = readAsset("winlator-preset.md");
-        addConfigCard(root, "КОНТЕЙНЕР WINLATOR — ПРЕСЕТ ПІД POCO F7", preset,
-                new String[]{"Скопіювати"},
+        addConfigCard(root, "WINLATOR CONTAINER — PRESET", preset,
+                new String[]{"Copy"},
                 new Runnable[]{() -> copyToClipboard("Winlator preset", preset)});
 
         final String launchArgs = readAsset("launch-args.txt");
-        addConfigCard(root, "ПАРАМЕТРИ ЗАПУСКУ CS2 (SHORTCUT)", readAsset("launch-options.txt"),
-                new String[]{"Скопіювати", "Зберегти"},
+        addConfigCard(root, "CS2 LAUNCH OPTIONS (SHORTCUT)", readAsset("launch-options.txt"),
+                new String[]{"Copy", "Save"},
                 new Runnable[]{
                         () -> copyToClipboard("CS2 launch args", launchArgs),
                         () -> saveToDownloads("cs2-launch-args.txt", "text/plain", launchArgs)
@@ -289,13 +289,13 @@ public class MainActivity extends Activity {
 
         final String autoexec = readAsset("autoexec.cfg");
         addConfigCard(root, "autoexec.cfg", autoexec,
-                new String[]{"Скопіювати", "В Downloads"},
+                new String[]{"Copy", "To Downloads"},
                 new Runnable[]{
                         () -> copyToClipboard("autoexec.cfg", autoexec),
                         () -> saveToDownloads("autoexec.cfg", "text/plain", autoexec)
                 });
 
-        TextView footer = label("CS2Phone 1.0.0 · конфіги вбудовано з config/ репозиторію",
+        TextView footer = label("CS2Phone 1.1.0 · configs bundled from the repo config/",
                 11f, getColor(R.color.dim), false, false);
         footer.setPadding(0, dp(22), 0, 0);
         root.addView(footer);
@@ -334,10 +334,10 @@ public class MainActivity extends Activity {
     private void updateButtons() {
         String[] found = findWinlator();
         if (launchButton != null) {
-            launchButton.setText(found != null ? "▶ Запустити " + found[1] : "▶ Завантажити Winlator");
+            launchButton.setText(found != null ? "▶ Launch " + found[1] : "▶ Download Winlator");
         }
         if (overlayButton != null) {
-            overlayButton.setText(OverlayService.isRunning() ? "Зупинити монітор" : "Монітор поверх гри");
+            overlayButton.setText(OverlayService.isRunning() ? "Stop monitor" : "Monitor over game");
         }
     }
 
@@ -369,24 +369,24 @@ public class MainActivity extends Activity {
     private void launchWinlator() {
         String[] found = findWinlator();
         if (found == null) {
-            toast("Winlator не знайдено — відкриваю сторінку завантаження");
+            toast("Winlator not found — opening the download page");
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW,
                         Uri.parse("https://github.com/brunodev85/winlator/releases/latest")));
             } catch (RuntimeException e) {
-                toast("Немає браузера для відкриття посилання");
+                toast("No browser available to open the link");
             }
             return;
         }
         Intent intent = getPackageManager().getLaunchIntentForPackage(found[0]);
         if (intent == null) {
-            toast("Не вдалося відкрити " + found[1]);
+            toast("Could not open " + found[1]);
             return;
         }
         try {
             startActivity(intent);
         } catch (RuntimeException e) {
-            toast("Помилка запуску: " + e.getMessage());
+            toast("Launch failed: " + e.getMessage());
         }
     }
 
@@ -397,19 +397,19 @@ public class MainActivity extends Activity {
             return;
         }
         if (!Settings.canDrawOverlays(this)) {
-            toast("Дай дозвіл «Поверх інших застосунків» і повернись");
+            toast("Grant \"Display over other apps\" and come back");
             try {
                 startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                         Uri.parse("package:" + getPackageName())));
             } catch (RuntimeException e) {
-                toast("Не вдалося відкрити налаштування дозволу");
+                toast("Could not open permission settings");
             }
             return;
         }
         try {
             startForegroundService(new Intent(this, OverlayService.class));
         } catch (RuntimeException e) {
-            toast("Не вдалося стартувати монітор: " + e.getMessage());
+            toast("Could not start monitor: " + e.getMessage());
             return;
         }
         handler.postDelayed(this::updateButtons, 350L);
@@ -418,11 +418,11 @@ public class MainActivity extends Activity {
     private void copyToClipboard(String label, String text) {
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm == null) {
-            toast("Буфер обміну недоступний");
+            toast("Clipboard unavailable");
             return;
         }
         cm.setPrimaryClip(ClipData.newPlainText(label, text));
-        toast("Скопійовано: " + label);
+        toast("Copied: " + label);
     }
 
     private void saveToDownloads(String name, String mime, String text) {
@@ -433,19 +433,19 @@ public class MainActivity extends Activity {
             values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/CS2Phone");
             Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
             if (uri == null) {
-                toast("Не вдалося створити файл");
+                toast("Could not create file");
                 return;
             }
             try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
                 if (out == null) {
-                    toast("Не вдалося відкрити файл для запису");
+                    toast("Could not open file for writing");
                     return;
                 }
                 out.write(text.getBytes(StandardCharsets.UTF_8));
             }
-            toast("Збережено: Downloads/CS2Phone/" + name);
+            toast("Saved: Downloads/CS2Phone/" + name);
         } catch (Exception e) {
-            toast("Помилка запису: " + e.getMessage());
+            toast("Write failed: " + e.getMessage());
         }
     }
 

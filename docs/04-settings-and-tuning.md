@@ -1,47 +1,47 @@
-# 4. Налаштування CS2, розгін fps, autoexec
+# 4. CS2 settings, fps tuning, autoexec
 
-## 4.1 Налаштування відео в CS2 (перший запуск)
+## 4.1 In-game video settings (first launch)
 
 Settings → **Video**:
 
-| Параметр | Значення | Чому |
+| Setting | Value | Why |
 |---|---|---|
-| Display Mode | Fullscreen Windowed (або Windowed) | стабільніше у Wine |
+| Display Mode | Fullscreen Windowed (or Windowed) | more stable under Wine |
 | Aspect Ratio | Widescreen 16:9 | |
-| Resolution | **960×540** або **1024×576** | головний важіль fps; DXVK малює вчетверо менше пікселів, ніж 1080p |
-| Refresh Rate | 60 Hz | стеля Box64+DXVK |
-| Boost Player Contrast | Disabled | економить пост-обробку |
-| V-Sync | Disabled | менше затримка; розриви можливі, але fps дорожчий |
-| NVIDIA Reflex | Disabled | не для Adreno |
-| Advanced Video: Global Shadow Quality | **Low** | найважче місце |
+| Resolution | **960×540** first, **1024×576** if fps holds | the main fps lever; DXVK draws 4× fewer pixels than 1080p |
+| Refresh Rate | 60 Hz | Box64 + DXVK ceiling |
+| Boost Player Contrast | Disabled | saves post-processing |
+| V-Sync | Disabled | lower latency; screen tearing is possible but fps is worth more |
+| NVIDIA Reflex | Disabled | not for mobile GPUs |
+| Advanced: Global Shadow Quality | **Low** | heaviest setting |
 | Model / Texture Detail | Low | |
 | Texture Filtering | Bilinear | |
 | Shader Detail | Low | |
 | Particle Detail | Low | |
 | Ambient Occlusion | Disabled | |
 | High Dynamic Range | Performance / Disabled | |
-| FidelityFX Super Resolution | **Disabled** (або Performance, якщо є) | на Adreno краще пряме зниження роздільності |
+| FidelityFX Super Resolution | **Disabled** (or Performance if available) | on mobile GPUs direct resolution scaling is usually better |
 
-**Audio**: Settings → Audio → Music volume 0 (менше навантаження на ALSA/Wine).
+**Audio**: Settings → Audio → Music volume 0 (less ALSA/Wine audio work).
 
-## 4.2 Пресети fps
+## 4.2 FPS presets
 
-### Стабільно (перший тиждень)
-- Контейнер: 960×540, Turnip, DXVK, Box64 **Stability** (якщо Performance падає)
-- CS2: 960×540, все Low, `fps_max 60`
-- Очікування: 25–45 fps
+### Stable (first week)
+- Container: 960×540, DXVK, Box64 **Stability** if Performance crashes
+- CS2: 960×540, everything Low, `fps_max 60`
+- Expected: 15–45 fps depending on SoC (mid-range Mali lower, flagship Adreno higher)
 
-### Баланс
-- Контейнер: 1024×576, Turnip, DXVK, Box64 **Performance**
+### Balanced
+- Container: 1024×576, DXVK, Box64 **Performance**
 - CS2: 1024×576, Low
-- Очікування: 35–55 fps
+- Expected: 25–55 fps
 
-### Максимум
-- Контейнер: 1280×720, Turnip, DXVK, Box64 Performance + кастомні env-змінні (нижче)
-- CS2: 1280×720, Low, FSR Performance якщо доступний
-- Очікування: 40–60 fps у простих сценах, просід під дим/коктейлі
+### Maximum (flagship Snapdragon/Adreno)
+- Container: 1280×720, Turnip, DXVK, Box64 Performance + custom env below
+- CS2: 1280×720, Low, FSR Performance if available
+- Expected: 40–60 fps in simple scenes, dips under smoke/Molotov
 
-### Box64 env (Advanced → Environment variables контейнера)
+### Box64 env (container Advanced → Environment variables)
 ```
 BOX64_DYNAREC_BIGBLOCK=2
 BOX64_DYNAREC_STRONGMEM=1
@@ -49,54 +49,53 @@ BOX64_DYNAREC_SAFEFLAGS=0
 BOX64_DYNAREC_FASTNAN=1
 BOX64_DYNAREC_FASTROUND=1
 ```
-Якщо падає — прибери `STRONGMEM`/`SAFEFLAGS`, поверни пресет Stability.
+Crashes? Remove `STRONGMEM`/`SAFEFLAGS` and switch to Stability.
 
-## 4.3 Ярлик CS2
+## 4.3 CS2 shortcut
 
-Winlator → Shortcuts → твій CS2 → Edit:
+Winlator → Shortcuts → your CS2 shortcut → Edit:
 
-| Поле | Значення |
+| Field | Value |
 |---|---|
 | Params | `-novid -console -w 1024 -h 576 -windowed +fps_max 60` |
 | Force Fullscreen | ON |
 | Virtual Desktop | OFF |
-| Startup Selection | Normal |
 
-Замінюй `1024 576` на `960 540` або `1280 720` під обраний пресет — і тут, і в `autoexec.cfg` (`fps_max` лишай 60).
+Change `1024 576` to `960 540` or `1280 720` for your preset — both here and in `autoexec.cfg` (`fps_max` stays 60).
 
 ## 4.4 autoexec.cfg
 
-Файл лежить у репо: `config/autoexec.cfg`. У CS2Phone натисни **«В Downloads»** — з'явиться `Downloads/CS2Phone/autoexec.cfg`. Поклади його в контейнері за шляхом:
+Source file: `config/autoexec.cfg`. In CS2Phone tap **"To Downloads"** → `Downloads/CS2Phone/autoexec.cfg`. Copy it inside the container to:
 
 ```
 C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg\autoexec.cfg
 ```
 
-(через Winlator File Manager: `D:` = телефон, тому `Download/CS2Phone/autoexec.cfg` → копіювати в `C:\...\game\csgo\cfg\`).
+(Winlator File Manager: `D:` is the phone, so `Download/CS2Phone/autoexec.cfg` → copy into `C:\...\game\csgo\cfg\`).
 
-Що всередині:
+Contents:
 - `fps_max 60`, `engine_no_focus_sleep 0`, `cl_showfps 1`
-- вимкнені телеметрії HUD (менше малювання)
-- радар під 6.8" екран
-- хрест, що читається після стиснення кадру
+- HUD telemetry off (less per-frame drawing)
+- radar sized for a ~6.7" screen
+- crosshair that stays readable after stream compression
 - `sensitivity 2.0`, `viewmodel_fov 60`
 
-Запуск autoexec: у CS2 відкрий консоль (`-console` увімкнено) → `exec autoexec`. Щоб виконувався автоматично, додай до параметрів ярлика `+exec autoexec`.
+Run it in-game: open the console (`-console` enabled) → `exec autoexec`. To load automatically, add `+exec autoexec` to the shortcut params.
 
-## 4.5 Моніторинг температури і throttling
+## 4.5 Temperature and throttling
 
-Android душить частоту CPU при перегріві: thermal-статус `severe` (3) — уже просід fps, `critical` (4) — різке падіння. Застосунок CS2Phone показує:
-- **плитки** на головному екрані: температура батареї, thermal, вільна RAM, вільне місце;
-- **плаваючий монітор** поверх Winlator: `41.2°C  87%+  3.1 GB` і другий рядок `thermal: light  hr 0.42  free 312 GB`.
+Android throttles CPU clocks when the phone overheats: thermal status `severe` (3) already means fps drops, `critical` (4) is a hard drop. CS2Phone shows:
+- **tiles** on the main screen: battery temperature, thermal, free RAM, free storage;
+- **floating monitor** over Winlator: `41.2°C  87%+  3.1 GB` and a second line `thermal: light  hr 0.42  free 312 GB`.
 
-Практика:
-- Зніми чохол, не тримай телефон під подушкою/ковдрою.
-- Не грай під час заряджання на швидкій зарядці — телефон гріється подвійно. Заряджай між матчами до 60–80%.
-- Якщо `thermal: severe` тримається — знизь роздільність на щабель (1024×576 → 960×540) або зроби паузу 3–5 хвилин.
-- `hr` (thermal headroom) падає до 0 — телефон на межі; `hr` біля 0.4–0.8 — запас ще є.
+Practical rules:
+- Take the case off; do not play under a pillow or blanket.
+- Do not play while fast-charging — the phone heats twice as fast. Charge between matches to 60–80%.
+- If `thermal: severe` persists, drop one resolution step (1024×576 → 960×540) or take a 3–5 minute break.
+- `hr` (thermal headroom): 1.0 is cool, approaching 0 means throttling is imminent.
 
 ## 4.6 RAM
 
-CS2 у Wine займає ~4–6 ГБ, Android + Winlator — ~4–5 ГБ. На 12 ГБ влазить, але:
-- перед грою закрий Chrome і важкі застосунки (у CS2Phone плитка **ВІЛЬНО RAM** має показувати ≥ 4–5 ГБ);
-- у Winlator Advanced можна вимкнути зайві сервіси контейнера, якщо є.
+CS2 under Wine uses ~4–6 GB; Android + Winlator ~4–5 GB. 12 GB is comfortable, 8 GB is tight:
+- close Chrome and heavy apps before playing (CS2Phone **FREE RAM** ≥ 4–5 GB on 12 GB phones, as much as possible on 8 GB phones);
+- in Winlator Advanced disable unneeded container services if available.

@@ -1,77 +1,77 @@
-# 3. Steam і CS2 всередині контейнера
+# 3. Steam and CS2 inside the container
 
-Мета: поставити Steam у контейнер `CS2`, залогінитись і встановити Counter-Strike 2 (~67 ГБ) на диск телефона.
+Goal: install Steam into the `CS2` container, sign in, and install Counter-Strike 2 (~67 GB) on the phone's storage.
 
-## 3.1 Скільки місця треба
+## 3.1 Storage needed
 
-| Що | ГБ |
+| Item | GB |
 |---|---|
-| Steam + Wine-префікс контейнера | ~4 |
-| Counter-Strike 2 (Steam завантажує стиснене, розпаковує ~67 ГБ) | ~70 |
-| Запас на шейдери, оновлення, снапшоти | ~10 |
-| **Разом вільного місця до старту** | **~85 ГБ** |
+| Steam + container Wine prefix | ~4 |
+| Counter-Strike 2 (compressed download, ~67 GB unpacked) | ~70 |
+| Headroom for shaders, updates, snapshots | ~10 |
+| **Total free space before starting** | **~85 GB** |
 
-У Poco F7 528 ГБ — місця вистачає. Перевір у CS2Phone плитку **«ВІЛЬНО НА ДИСКУ»**: має бути ≥ 85 ГБ.
+Check the **"FREE STORAGE"** tile in CS2Phone: it should read ≥ 85 GB.
 
-## 3.2 Завантажити SteamSetup.exe
+## 3.2 Download SteamSetup.exe
 
-1. У браузері телефона відкрий [store.steampowered.com/about](https://store.steampowered.com/about/) → **Install Steam** → завантажиться `SteamSetup.exe` у `Download/`.
-2. У Winlator контейнер `CS2` має бачити `Download`: у контейнері `D:` вказує на теку телефону (див. [02-install-winlator.md](02-install-winlator.md), Drive).
+1. In the phone browser open [store.steampowered.com/about](https://store.steampowered.com/about/) → **Install Steam** → saves `SteamSetup.exe` to `Download/`.
+2. The `CS2` container must see `Download`: drive `D:` points to a phone folder (see [02-install-winlator.md](02-install-winlator.md), Drive).
 
-## 3.3 Поставити Steam
+## 3.3 Install Steam
 
-1. Winlator → контейнер `CS2` → **Run** (віртуальний стіл).
-2. Відкрий **File Manager** → `D:\` → `SteamSetup.exe`.
-3. Інсталятор Steam: шлях за замовчуванням `C:\Program Files (x86)\Steam` — так і лиши.
-4. Відміть «Run Steam» або запусти `C:\Program Files (x86)\Steam\steam.exe` з ярлика на столі.
+1. Winlator → container `CS2` → **Run** (virtual desktop).
+2. Open **File Manager** → `D:\` → `SteamSetup.exe`.
+3. Steam installer: default path `C:\Program Files (x86)\Steam` — keep it.
+4. Tick "Run Steam", or launch `C:\Program Files (x86)\Steam\steam.exe` from the desktop shortcut.
 
-### Вхід в акаунт
+### Signing in
 
-- Введи логін/пароль у вікні Steam (екранна клавіатура Winlator: іконка клавіатури на панелі збоку/внизу — або під'єднай Bluetooth-клавіатуру, це швидше).
-- **Steam Guard** прийде на телефон/пошту — введи код.
-- Якщо вхід не проходить через браузерне вікно, обери «Enter code manually».
+- Type login/password in the Steam window (Winlator on-screen keyboard, or a Bluetooth keyboard — faster).
+- **Steam Guard** code arrives on your phone/email — enter it.
+- If the login window does not render, choose "Enter code manually".
 
-### Типові проблеми зі Steam під Wine
+### Common Steam-under-Wine issues
 
-| Симптом | Що зробити |
+| Symptom | Fix |
 |---|---|
-| Вікно Steam чорне / не малюється | У ярлику `steam.exe` увімкни параметр `-no-cef-sandbox` або `-cef-disable-gpu`; перевір, що DXVK активний |
-| Нескінченне «Connecting Steam account» | Закрий Steam, перезапусти контейнер; перевір системний час телефону |
-| Steam оновлюється і падає | У Steam → Settings → Interface вимкни «Enable GPU accelerated rendering in web views» |
-| Хочеш Steam у великому вікні | У параметрах ярлика `-w 1024 -h 576 -windowed` |
+| Steam window is black / not drawing | Add `-no-cef-sandbox` (or `-cef-disable-gpu`) to the `steam.exe` shortcut params; make sure DXVK is active |
+| Endless "Connecting Steam account" | Close Steam, restart the container; check phone clock/date |
+| Steam updates then crashes | Steam → Settings → Interface → disable "Enable GPU accelerated rendering in web views" |
+| Want a bigger Steam window | Shortcut params `-w 1024 -h 576 -windowed` |
 
-## 3.4 Встановити Counter-Strike 2
+## 3.4 Install Counter-Strike 2
 
 1. Steam → **Library** → **Counter-Strike 2** → **Install**.
-2. Диск: `C:` (або інший, де є місце). Довге завантаження: 67 ГБ через Wi-Fi 5/6 займе кілька годин.
-3. **Не запускай гру зі Steam першого разу** — спочатку створи окремий ярлик із правильними параметрами (нижче).
+2. Disk: `C:` (or whichever has room). Downloading 67 GB over Wi-Fi takes hours.
+3. **Do not launch the game from Steam the first time** — create a dedicated shortcut with the right arguments first (below).
 
-Шлях до гри в контейнері:
+Game path inside the container:
 ```
 C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\cs2.exe
 ```
-(у старих збірках `csgo.exe`; у поточному CS2 виконуваний файл — `game\cs2.exe`, ярлик роби саме на нього).
+(current CS2 executable is `game\cs2.exe`; older guides say `csgo.exe` — point the shortcut at the actual executable).
 
-## 3.5 Перший запуск CS2
+## 3.5 First CS2 launch
 
-1. Winlator → **Shortcuts** → **Add** → вибери `...\game\cs2.exe`.
-2. **Params** (копіюй з CS2Phone, кнопка «Скопіювати»):
+1. Winlator → **Shortcuts** → **Add** → select `...\game\cs2.exe`.
+2. **Params** (copy from CS2Phone, "Copy" button):
    ```
    -novid -console -w 1024 -h 576 -windowed +fps_max 60
    ```
 3. **Force Fullscreen**: ON. **Virtual Desktop**: OFF.
-4. Запусти ярлик. Перший старт — 1–3 хвилини: Box64 компілює блоки, DXVK створює кеш шейдерів. Екран може кілька разів блимнути чорним — це нормально.
-5. У головному меню CS2 зайди в **Settings → Video** і вистав усе на мінімум (див. [04-settings-and-tuning.md](04-settings-and-tuning.md)).
+4. Launch the shortcut. First start takes 1–3 minutes: Box64 compiles blocks, DXVK builds its shader cache. The screen may flash black a few times — normal.
+5. In the CS2 main menu open **Settings → Video** and set everything low (see [04-settings-and-tuning.md](04-settings-and-tuning.md)).
 
-## 3.6 Про VAC і онлайн
+## 3.6 VAC and online play
 
-- **Офіційний матчмейкінг і Premier (VAC Secure) під Wine/Box64 не працює** — клієнт не проходить атестацію VAC. Спроба обійти — бан акаунта.
-- Що працює:
-  - **Practice with bots / Offline with bots** — тренування, aim-практика, бот-матчі.
-  - **Community servers** без VAC (перевіряй, що в назві сервера немає «VAC»; сервери з `sv_pure 0` зазвичай ок).
-  - **Workshop maps** (потрібне завантаження через Steam — працює).
-- CS2 може вимагати вхід у Steam навіть для офлайну — залишай Steam залогіненим у контейнері.
+- **Official matchmaking and Premier (VAC Secure) do not work under Wine/Box64** — the client fails VAC attestation. Do not try to bypass it; that risks an account ban.
+- What works:
+  - **Practice with bots / Offline with bots** — training, aim practice, bot matches.
+  - **Community servers** without VAC (check the server name/tag; `sv_pure 0` servers usually work).
+  - **Workshop maps** (requires Steam download — works).
+- CS2 may require a Steam login even for offline play — keep Steam signed in inside the container.
 
-## 3.7 Оновлення гри
+## 3.7 Game updates
 
-Коли CS2 оновився, Steam підтягне нову версію в контейнері. Після великого оновлення перший запуск знову довгий (новий кеш шейдерів DXVK). Якщо гра перестала стартувати після оновлення — перевір [07-troubleshooting.md](07-troubleshooting.md).
+When CS2 updates, Steam pulls the new build inside the container. After a large update the first launch is slow again (new DXVK shader cache). If the game stops starting after an update — see [07-troubleshooting.md](07-troubleshooting.md).

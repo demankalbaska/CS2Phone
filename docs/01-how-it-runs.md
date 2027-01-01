@@ -29,6 +29,7 @@ cs2.exe (x86-64, DirectX 11)
 |---|---|
 | Box64 translates every x86-64 instruction | CPU-heavy parts of CS2 (smoke physics, bot logic, hit registration) are the main bottleneck, not the GPU |
 | DXVK + Vulkan on a mobile GPU | 960×540–1024×576 low settings is the comfort zone; 1080p is not worth trying |
+| Mid-range vs flagship SoC | Adreno 710 (Snapdragon 7s Gen 2) is a mid-range GPU: same Turnip driver path as flagship Adreno, lower clocks and fewer cores → lower fps |
 | GPU family matters | Adreno has Turnip; Mali relies on Vortek/VirGL and is usually slower — set expectations accordingly |
 | VAC is a kernel/signed client environment | attestation fails under Wine → official matchmaking is unavailable |
 | Heat | 10–15 minutes of play warms the phone; Android thermal throttling lowers clocks — the CS2Phone monitor shows this live |
@@ -36,7 +37,7 @@ cs2.exe (x86-64, DirectX 11)
 
 ## 1.3 Device baseline
 
-The app and guides are written for **any ARM64 Android phone (Android 10+, 8+ GB RAM, ~85 GB free storage)**. The reference test device is a **Redmi Note 13 Pro 5G** (MediaTek Dimensity 7200-Ultra, Mali-G610 MC4, 12 GB RAM, Android 14/HyperOS). Snapdragon 8-series phones have the stronger Winlator graphics path (Turnip); Dimensity/Mali phones can still run Winlator apps, but expect lower frame rates in CS2.
+The app and guides are written for **any ARM64 Android phone (Android 10+, 8+ GB RAM, ~85 GB free storage)**. The reference test device is a **Redmi Note 13 Pro 5G** (Qualcomm Snapdragon 7s Gen 2, Adreno 710, 12 GB RAM / 512 GB storage, Android 14/HyperOS). It is a Snapdragon/Adreno device like the 8-series flagships, so it follows the Turnip path; the difference is raw performance — a 7-series mid-range chip delivers lower frame rates in CS2 than a flagship.
 
 ## 1.4 What Winlator 11.3 adds over older builds
 

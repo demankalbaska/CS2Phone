@@ -295,7 +295,7 @@ public class MainActivity extends Activity {
                         () -> saveToDownloads("autoexec.cfg", "text/plain", autoexec)
                 });
 
-        TextView footer = label("CS2Phone 1.1.0 · configs bundled from the repo config/",
+        TextView footer = label("CS2Phone 1.1.1 · configs bundled from the repo config/",
                 11f, getColor(R.color.dim), false, false);
         footer.setPadding(0, dp(22), 0, 0);
         root.addView(footer);

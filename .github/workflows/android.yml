@@ -43,7 +43,7 @@ jobs:
             VERSION="${GITHUB_REF_NAME#v}"
             echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           else
-            echo "version=1.1.0" >> "$GITHUB_OUTPUT"
+            echo "version=1.1.1" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build APK (aapt2 + javac + d8 + apksigner)

@@ -4,7 +4,7 @@ CS2Phone is a small Android app (Java, framework-only, ~30 KB) that keeps everyt
 
 ## 6.1 Installation
 
-- Ready APK — in the repository **Releases** (`CS2Phone-1.1.0.apk`).
+- Ready APK — in the repository **Releases** (`CS2Phone-1.1.1.apk`).
 - Or build it yourself: see [README](../README.md) → "Building from source".
 - Open the APK in Files → allow installs from unknown sources (HyperOS/MIUI: *Settings → Privacy protection → Special permissions → Install unknown apps*).
 
@@ -77,7 +77,7 @@ Requirements: JDK 17 + Android SDK build-tools 35.0.0 + platform android-35 (or 
 
 ```powershell
 .\scripts\build-apk.ps1
-# → dist\CS2Phone-1.1.0.apk
+# → dist\CS2Phone-1.1.1.apk
 ```
 
 The script looks for the SDK in `%ANDROID_HOME%`, `%ANDROID_SDK_ROOT%`, `%LOCALAPPDATA%\Android\Sdk`, `C:\Android\sdk`; JDK from `JAVA_HOME` or PATH. CI does the same on Linux via `scripts/build-apk.sh`.

@@ -1,5 +1,5 @@
 WINLATOR CONTAINER PRESET (generic ARM64 Android phone)
-Reference/test device: Redmi Note 13 Pro 5G (Dimensity 7200-Ultra, Mali-G610 MC4, 12 GB RAM)
+Reference/test device: Redmi Note 13 Pro 5G (Snapdragon 7s Gen 2, Adreno 710, 12 GB RAM, 512 GB storage)
 
 Works on any ARM64 phone with Android 10+ and 8+ GB RAM; GPU family decides the driver path.
 
@@ -47,8 +47,8 @@ DO NOT TOUCH ON FIRST RUN
   Wine libraries (wine-mono, wine-gecko) are installed by Winlator itself.
 
 EXPECTATIONS
-  Snapdragon/Adreno flagships: ~30-60 fps at 960x540-1024x576 with low settings.
-  Mid-range Mali phones (e.g. Dimensity 7200-Ultra / Mali-G610): lower, often 15-35 fps;
+  Snapdragon 8-series / Adreno flagships: ~30-60 fps at 960x540-1024x576 with low settings.
+  Reference Redmi Note 13 Pro 5G (Snapdragon 7s Gen 2 / Adreno 710): lower, often 15-35 fps;
   use 960x540, low settings and measure before pushing resolution up.
 
 VAC: official CS2 matchmaking (VAC) does not pass under Wine/Box64.

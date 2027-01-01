@@ -14,7 +14,7 @@ What each option does:
     -windowed          windowed instead of exclusive fullscreen (more stable under Wine)
     +fps_max 60        frame cap; matches autoexec.cfg
 
-If 1024x576 is too slow (common on mid-range MediaTek/Mali phones):
+If 1024x576 is too slow (common on mid-range phones such as Snapdragon 7s Gen 2 / Adreno 710):
     -w 960 -h 540 -windowed
 If you hold 45-60 fps and want a sharper image:
     -w 1280 -h 720 -windowed

@@ -15,8 +15,8 @@
     .\scripts\build-apk.ps1 -Version 1.0.1
 #>
 param(
-    [string]$Version = "1.1.0",
-    [int]$VersionCode = 2,
+    [string]$Version = "1.1.1",
+    [int]$VersionCode = 3,
     [string]$BuildToolsVersion = "35.0.0",
     [string]$Platform = "android-35"
 )

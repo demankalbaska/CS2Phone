@@ -18,7 +18,7 @@ This repo is the toolkit around that: the **CS2Phone** Android app, which checks
   CS2Phone APK: status tiles · "Launch Winlator" button · floating monitor · configs
 ```
 
-**Works on any reasonably modern ARM64 Android phone** (Android 10+, 8+ GB RAM recommended, ~85 GB free storage). It is not tied to one model. The current reference/test device is a **Redmi Note 13 Pro 5G** (MediaTek Dimensity 7200-Ultra, Mali-G610 MC4); Snapdragon/Adreno devices (e.g. 8-series chips) are the other main path and usually have better Winlator graphics-driver support (Turnip).
+**Works on any reasonably modern ARM64 Android phone** (Android 10+, 8+ GB RAM recommended, ~85 GB free storage). It is not tied to one model. The current reference/test device is a **Redmi Note 13 Pro 5G** (Qualcomm Snapdragon 7s Gen 2, Adreno 710, 12 GB RAM / 512 GB storage). It is a Snapdragon/Adreno device, so it uses the same Turnip graphics path as 8-series flagships; 7-series mid-range silicon simply delivers lower frame rates than flagship chips.
 
 ---
 
@@ -48,8 +48,8 @@ If official Winlator 11.3 is unstable on your GPU, try **Winlator Cmod** (github
 
 ### 2. Install the CS2Phone APK
 
-Grab `CS2Phone-1.1.0.apk` from **Releases**, or from **Actions → latest run → Artifacts**.
-Or build it yourself: `.\scripts\build-apk.ps1` → `dist\CS2Phone-1.1.0.apk`.
+Grab `CS2Phone-1.1.1.apk` from **Releases**, or from **Actions → latest run → Artifacts**.
+Or build it yourself: `.\scripts\build-apk.ps1` → `dist\CS2Phone-1.1.1.apk`.
 
 ### 3. Create a container
 
@@ -58,7 +58,7 @@ Winlator → `+` (new container, name it `CS2`) → paste values:
 
 - Screen size **960×540** for the first try (1280×720 later if it holds), DPI 240
 - Graphics driver: **Adreno/Snapdragon** → **Turnip (Vulkan)**; black screen → **Vortek** → **VirGL**.
-  **Mali/MediaTek (e.g. Dimensity 7200-Ultra in Redmi Note 13 Pro 5G)** → start with **Vortek** if Winlator lists it for your GPU, otherwise **VirGL**; Turnip is Adreno-only
+  **MediaTek/Exynos (Mali)** → start with **Vortek** if Winlator lists it for your GPU, otherwise **VirGL**; Turnip is Adreno-only
 - DX Wrapper **DXVK** (falls back to Gladio/WineD3D only if DXVK cannot start — expect much lower fps)
 - Advanced → Box64 preset **Performance**; crashes on start → **Stability**
 - Audio **ALSA**, latency 40 ms
@@ -85,7 +85,7 @@ Every session after that: **CS2Phone → Launch Winlator → Monitor over game �
 | Item | Reality |
 |---|---|
 | Resolution | 960×540 … 1024×576 is the sweet spot; 1280×720 only on strong GPUs/CPU presets |
-| Speed | flagship Snapdragon/Adreno: roughly **30–60 fps** in combat at 960×540–1024×576 (dips under smoke/Molotov); mid-range MediaTek/Mali such as Dimensity 7200-Ultra: expect lower, often **15–35 fps** — tune settings per [docs/04-settings-and-tuning.md](docs/04-settings-and-tuning.md) |
+| Speed | flagship Snapdragon 8-series/Adreno: roughly **30–60 fps** in combat at 960×540–1024×576 (dips under smoke/Molotov); mid-range chips such as Snapdragon 7s Gen 2 / Adreno 710 (the reference Redmi Note 13 Pro 5G): expect lower, often **15–35 fps** at 960×540 — tune settings per [docs/04-settings-and-tuning.md](docs/04-settings-and-tuning.md) |
 | Match join time | 1–3 min warm-up; first launch after a game update is longer |
 | **Official matchmaking (VAC)** | **does not work** under Wine/Box64: VAC attestation fails. Play offline with bots, non-VAC community servers, aim practice |
 | Controls | Winlator touch layouts / virtual mouse; a Bluetooth or USB gamepad/mouse+keyboard is much better |
@@ -106,7 +106,7 @@ aapt2 compile → aapt2 link (+ config/ as assets) → javac → d8 → merge cl
 
 ```powershell
 .\scripts\build-apk.ps1
-# APK: dist\CS2Phone-1.1.0.apk (debug-signed, installable on the phone)
+# APK: dist\CS2Phone-1.1.1.apk (debug-signed, installable on the phone)
 ```
 
 The script looks for the SDK in `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `%LOCALAPPDATA%\Android\Sdk`, `C:\Android\sdk`. JDK is taken from `JAVA_HOME` or `javac`/`keytool`/`java` on `PATH`. A debug keystore is generated once at `keystore\debug.keystore` (gitignored).

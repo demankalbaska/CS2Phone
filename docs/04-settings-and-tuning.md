@@ -29,7 +29,7 @@ Settings → **Video**:
 ### Stable (first week)
 - Container: 960×540, DXVK, Box64 **Stability** if Performance crashes
 - CS2: 960×540, everything Low, `fps_max 60`
-- Expected: 15–45 fps depending on SoC (mid-range Mali lower, flagship Adreno higher)
+- Expected: 15–45 fps depending on SoC (mid-range Adreno 710 / Snapdragon 7s Gen 2 on the lower end, flagship Adreno 8-series higher)
 
 ### Balanced
 - Container: 1024×576, DXVK, Box64 **Performance**

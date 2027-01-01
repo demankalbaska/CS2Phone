@@ -1,0 +1,1 @@
+-novid -console -w 1024 -h 576 -windowed +fps_max 60

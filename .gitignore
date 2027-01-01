@@ -1,0 +1,22 @@
+# Build output
+build/
+dist/
+keystore/
+*.apk
+*.ap_
+*.dex
+*.class
+*.keystore
+*.jks
+
+# Local Android SDK / tools
+.android-sdk/
+local.properties
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.gradle/
+.DS_Store
+Thumbs.db
